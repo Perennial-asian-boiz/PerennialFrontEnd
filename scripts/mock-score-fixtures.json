@@ -4,6 +4,7 @@
     "ZZSA": {
       "name": "Sample Recommended Co",
       "sector": "Technology",
+      "price": { "close": 182.41, "change_percent": -1.175642, "as_of": "2026-11-13", "stale": false },
       "articles": [
         {"headline": "Sample Recommended Co beats estimates as cloud revenue jumps 31%", "outlet": "Reuters", "url": "https://example.invalid/news/1", "published_at": "2026-11-17T09:30:00+00:00", "label": "positive", "weight": 0.82, "share": 0.2104},
         {"headline": "Analysts raise price targets after a record quarter", "outlet": "Bloomberg", "url": "https://example.invalid/news/2", "published_at": "2026-11-16T14:10:00+00:00", "label": "positive", "weight": 0.66, "share": 0.1693},
@@ -95,6 +96,7 @@
     "ZZNR": {
       "name": "Sample Not Recommended Inc",
       "sector": "Industrials",
+      "price": { "close": 48.78, "change_percent": 1.24, "as_of": "2026-10-30", "stale": true },
       "sentiment": {"status": "unavailable", "reason": "no_breakdown"},
       "summary": "A synthetic company with a score below 60: scored, but not recommended.",
       "score": {
