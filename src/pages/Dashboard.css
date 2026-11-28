@@ -1,10 +1,11 @@
 /* Five dashboard columns: company, overall signal, ARK, insider and action. */
 .dashboard-shell .market-table { width: 100%; min-width: 0; table-layout: fixed; }
-.dashboard-shell .market-table col.market-company-column,
-.dashboard-shell .market-table col.market-signal-column,
+.dashboard-shell .market-table col.market-company-column { width: 22%; }
+.dashboard-shell .market-table col.market-signal-column { width: 12%; }
+.dashboard-shell .market-table col.market-price-column,
 .dashboard-shell .market-table col.market-ark-column,
-.dashboard-shell .market-table col.market-insider-column,
-.dashboard-shell .market-table col.market-action-column { width: 20%; }
+.dashboard-shell .market-table col.market-insider-column { width: 17%; }
+.dashboard-shell .market-table col.market-action-column { width: 15%; }
 .dashboard-shell .market-table th,
 .dashboard-shell .market-table td { padding: 14px 10px; vertical-align: middle; }
 .dashboard-shell .market-table th:last-child,
@@ -52,7 +53,7 @@
   .dashboard-shell .market-table thead tr,
   .dashboard-shell .market-table tbody tr {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr) minmax(0, .8fr) minmax(0, .85fr) minmax(64px, .9fr);
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, .5fr) minmax(0, .85fr) minmax(0, .75fr) minmax(0, .8fr) minmax(64px, .9fr);
     align-items: center;
     width: 100%;
   }
@@ -77,8 +78,10 @@
   .dashboard-shell .market-table td:nth-child(3) { grid-column: 3; }
   .dashboard-shell .market-table th:nth-child(4),
   .dashboard-shell .market-table td:nth-child(4) { grid-column: 4; }
+  .dashboard-shell .market-table th:nth-child(5),
+  .dashboard-shell .market-table td:nth-child(5) { grid-column: 5; }
   .dashboard-shell .market-table th:last-child,
-  .dashboard-shell .market-table td:last-child { grid-column: 5; }
+  .dashboard-shell .market-table td:last-child { grid-column: 6; }
   .dashboard-shell .published-signal strong { font-size: 11px; line-height: 1.4; }
   .dashboard-shell .published-signal small { font-size: 9px; line-height: 1.4; }
   .dashboard-shell .market-table .watch-action { min-width: 0; }
