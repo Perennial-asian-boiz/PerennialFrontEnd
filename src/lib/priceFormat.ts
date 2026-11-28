@@ -16,3 +16,18 @@ export function signedChange(change: number, percent: number, currency: string):
   const sign = change > 0 ? "+" : change < 0 ? "−" : "";
   return `${sign}${money(Math.abs(change), currency)} (${sign}${Math.abs(percent).toFixed(2)}%)`;
 }
+
+// "+1.24%", or "−1.18%" with a real minus sign.
+export function signedPercent(percent: number): string {
+  const sign = percent > 0 ? "+" : percent < 0 ? "−" : "";
+  return `${sign}${Math.abs(percent).toFixed(2)}%`;
+}
+
+// The line under a table of prices: "Prices: Finnhub · Close of Nov 13, 2026", naming every
+// source shown and the newest trading day. Null when the table shows no price.
+export function priceFootnote(quotes: { source: string; asOf: string }[]): string | null {
+  if (quotes.length === 0) return null;
+  const sources = [...new Set(quotes.map((quote) => quote.source))].sort().join(", ");
+  const newest = quotes.map((quote) => quote.asOf).sort().at(-1)!;
+  return `Prices: ${sources} · Close of ${tradingDay(newest)}`;
+}

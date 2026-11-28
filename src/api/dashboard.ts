@@ -1,5 +1,5 @@
 import { emptyDashboardPayload, type DashboardBucket, type DashboardPayload } from "../dashboardData";
-import type { Company } from "../data";
+import type { Company, Quote } from "../data";
 
 /**
  * Display-ready response expected from the backend API.
@@ -17,6 +17,10 @@ export type DashboardApiCompany = {
   confidence_score: number | null;
   sentiment: Company["sentiment"];
   reason: string | null;
+  // The licensed close behind price (backend #120, decision 119). Older backends omit these.
+  price_source?: string | null;
+  price_as_of?: string | null;
+  price_stale?: boolean;
 };
 
 export type DashboardApiResponse = {
@@ -39,8 +43,19 @@ function formatChange(value: number | null) {
   return `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`;
 }
 
+// A price is shown only with its source and trading day, so a bare number never appears.
+function toQuote(record: DashboardApiCompany): Quote | null {
+  const { price, price_source: source, price_as_of: asOf } = record;
+  if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) return null;
+  if (typeof source !== "string" || !source || typeof asOf !== "string" || !asOf) return null;
+  const changePercent = typeof record.change_percent === "number" && Number.isFinite(record.change_percent)
+    ? record.change_percent : null;
+  return { close: price, changePercent, source, asOf, stale: record.price_stale === true };
+}
+
 function toCompany(record: DashboardApiCompany): Company {
   return {
+    quote: toQuote(record),
     name: record.name,
     ticker: record.ticker,
     sector: record.sector,
