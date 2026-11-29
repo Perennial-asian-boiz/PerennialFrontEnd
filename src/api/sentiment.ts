@@ -1,5 +1,5 @@
-// GET /v1/securities/{symbol}/sentiment (S3-02 piece 1): the Sentiment Pulse breakdown, the
-// share of positive, neutral and negative items behind a company's newest sentiment reading.
+// GET /v1/securities/{symbol}/sentiment (S3-02): a company's newest sentiment reading (AC1's
+// headline value and label) and the share of positive, neutral and negative items behind it.
 // Contract: the backend's docs/technical-specs/API.md and SENTIMENT_PULSE.md §6.1.
 
 export const SENTIMENT_LABELS = ["positive", "neutral", "negative"] as const;
@@ -24,6 +24,10 @@ export type SentimentReading = {
   symbol: string;
   status: "ok";
   tallied_on: string;
+  // AC1 headline: the stored reading (−1 to +1) and its label; null when the tally scored
+  // nothing. Optional so the card still works against a backend from before the headline.
+  value?: number | null;
+  label?: SentimentLabel | null;
   min_items: number;
   news: SentimentChannel;
   social: SentimentChannel;
@@ -76,6 +80,15 @@ function isChannel(value: unknown): value is SentimentChannel {
   return status === "not_enough_coverage" && shares === null;
 }
 
+// The headline: absent (older backend), both null (nothing scored), or a reading in −1..+1 with
+// one of the three labels. A value without a label, or the reverse, is refused.
+function isHeadline(value: unknown, label: unknown): boolean {
+  if (value === undefined && label === undefined) return true;
+  if (value === null || label === null) return value === null && label === null;
+  return typeof value === "number" && Number.isFinite(value) && value >= -1 && value <= 1
+    && SENTIMENT_LABELS.includes(label as SentimentLabel);
+}
+
 // Enough of the shape to know it's a sentiment body, not another route's or a proxy's page.
 export function isSentimentResponse(value: unknown): value is SentimentResponse {
   if (!isObject(value) || typeof value.symbol !== "string") return false;
@@ -83,6 +96,7 @@ export function isSentimentResponse(value: unknown): value is SentimentResponse 
   return value.status === "ok"
     && typeof value.tallied_on === "string"
     && /^\d{4}-\d{2}-\d{2}$/.test(value.tallied_on)
+    && isHeadline(value.value, value.label)
     && isCount(value.min_items)
     && isChannel(value.news)
     && isChannel(value.social);

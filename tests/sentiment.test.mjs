@@ -170,3 +170,27 @@ test("coverage text says how many items a tab has of the minimum", () => {
   assert.equal(format.coverageText("news", 2, 3), "2 of 3 articles needed");
   assert.equal(format.coverageText("social", 0, 3), "0 of 3 posts needed");
 });
+
+// AC1 headline: the stored value and its label, optional for an older backend.
+test("the headline value and label are accepted, absent, or null together", () => {
+  assert.equal(api.isSentimentResponse({ ...READING, value: 0.2731, label: "positive" }), true);
+  assert.equal(api.isSentimentResponse({ ...READING, value: -1, label: "negative" }), true);
+  assert.equal(api.isSentimentResponse(READING), true); // a backend from before the headline
+  assert.equal(api.isSentimentResponse({ ...READING, value: null, label: null }), true);
+  for (const bad of [
+    { value: 0.3, label: null },
+    { value: null, label: "positive" },
+    { value: 0.3 },
+    { value: 1.5, label: "positive" },
+    { value: "0.3", label: "positive" },
+    { value: 0.3, label: "mixed" },
+  ]) {
+    assert.equal(api.isSentimentResponse({ ...READING, ...bad }), false, JSON.stringify(bad));
+  }
+});
+
+test("the headline's accessible name gives the label and the signed reading", () => {
+  assert.equal(format.headlineText("positive", 0.2731), "Overall sentiment: Positive, +0.27");
+  assert.equal(format.headlineText("negative", -0.45), "Overall sentiment: Negative, \u22120.45");
+  assert.equal(format.headlineText("neutral", 0), "Overall sentiment: Neutral, 0.00");
+});

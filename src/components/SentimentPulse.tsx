@@ -9,6 +9,8 @@ import {
   LABEL_NAMES,
   captionText,
   coverageText,
+  formatReading,
+  headlineText,
   itemNoun,
   sourceLine,
   wholePercents,
@@ -61,6 +63,7 @@ export function SentimentPulseView({
     <div className="detail-data-heading">
       <div><h2 id="sentiment-pulse-heading" className="detail-data-title">Sentiment Pulse</h2><p>News and social sentiment</p></div>
     </div>
+    <Headline state={state} />
     <div className="sentiment-tabs" role="group" aria-label="Sentiment source">
       <TabButton channel="news" selected={channel} onChannel={onChannel}>News</TabButton>
       <TabButton channel="social" selected={channel} onChannel={onChannel}>Social</TabButton>
@@ -69,6 +72,20 @@ export function SentimentPulseView({
     {showArticles && <TopArticles state={articles} onRetry={onRetryArticles ?? (() => undefined)} />}
     {trend && <SentimentTrend state={trend} onRetry={onRetryTrend ?? (() => undefined)} />}
   </section>;
+}
+
+// AC1: the company's overall reading, the stored value and its label, above the tabs because it
+// combines news and social (the same on both tabs). Shown only when the API served one: nothing
+// while loading, on error, when unavailable, or when the tally scored nothing.
+function Headline({ state }: { state: SentimentState }) {
+  if (state.kind !== "reading") return null;
+  const { value, label } = state.reading;
+  if (typeof value !== "number" || !label) return null;
+  return <div className={`sentiment-headline ${label}`} role="group" aria-label={headlineText(label, value)}>
+    <span className="sentiment-headline-label" aria-hidden="true">{LABEL_NAMES[label]}</span>
+    <strong className="sentiment-headline-value" aria-hidden="true">{formatReading(value)}</strong>
+    <span className="sentiment-headline-caption" aria-hidden="true">Overall sentiment, −1 to +1</span>
+  </div>;
 }
 
 function TabButton({ channel, selected, onChannel, children }: {

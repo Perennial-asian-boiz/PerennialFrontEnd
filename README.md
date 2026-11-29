@@ -139,7 +139,9 @@ Refresh this public mapping with `npm run refresh:sec-ciks`.
 
 The Company page's Sentiment Pulse card reads `GET /v1/securities/{symbol}/sentiment`
 (`src/api/sentiment.ts`, `useSentiment`, `SentimentPulse.tsx`), one request for both tabs.
-For the newest sentiment reading it shows the share of positive, neutral and negative items:
+Above the tabs it shows the newest reading's overall label and value (AC1, e.g. "Positive
++0.27"), exactly as the API stored it; the weights version is deliberately not shown. Below,
+it shows the share of positive, neutral and negative items behind that reading:
 News shares are weighted by source credibility and age, Social shares are plain counts.
 Percents are whole numbers that add up to 100. A tab with fewer than the API's `min_items`
 shows "Not enough coverage"; a company with no reading, or a reading tallied before the
