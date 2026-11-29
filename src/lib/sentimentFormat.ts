@@ -9,6 +9,12 @@ export const LABEL_NAMES: Record<SentimentLabel, string> = {
   negative: "Negative",
 };
 
+// The AC1 headline's accessible name: "Overall sentiment: Positive, +0.27". The value is the
+// stored reading as the API served it, never recomputed here (AC4).
+export function headlineText(label: SentimentLabel, value: number): string {
+  return `Overall sentiment: ${LABEL_NAMES[label]}, ${formatReading(value)}`;
+}
+
 // Whole percents that add up to exactly 100 (largest remainder): each share is floored, and the
 // points left over go to the largest remainders, ties in label order. 0.3333/0.3333/0.3334 is
 // 33/33/34. Shares that are all 0 stay 0.

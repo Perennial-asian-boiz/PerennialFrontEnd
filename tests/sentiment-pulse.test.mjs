@@ -168,3 +168,38 @@ test("the bars say Neutral, never Mix", () => {
     assert.doesNotMatch(markup, /\bMix(ed)?\b/i);
   }
 });
+
+// AC1: the overall reading sits above the tabs and is the same on both of them.
+test("the headline shows the stored reading's label and value above the tabs", () => {
+  const state = reading({ value: 0.2731, label: "positive" });
+  for (const channel of ["news", "social"]) {
+    const markup = html(state, channel);
+    assert.match(markup, /class="sentiment-headline positive"/);
+    assert.match(markup, /aria-label="Overall sentiment: Positive, \+0\.27"/);
+    assert.match(text(markup), /Positive \+0\.27 Overall sentiment, \u22121 to \+1/);
+    assert.ok(markup.indexOf("sentiment-headline") < markup.indexOf("sentiment-tabs"));
+  }
+});
+
+test("a negative headline uses a true minus sign and the negative color", () => {
+  const markup = html(reading({ value: -0.45, label: "negative" }));
+  assert.match(markup, /class="sentiment-headline negative"/);
+  assert.match(text(markup), /Negative \u22120\.45/);
+});
+
+test("no headline without a stored value, or while loading, failing or unavailable", () => {
+  for (const state of [
+    reading(),
+    reading({ value: null, label: null }),
+    { kind: "loading" },
+    { kind: "error" },
+    { kind: "unavailable", reason: "no_reading" },
+  ]) {
+    assert.doesNotMatch(html(state), /sentiment-headline/, JSON.stringify(state));
+  }
+});
+
+test("the weights version is never shown", () => {
+  const markup = html(reading({ value: 0.2731, label: "positive", weights_version: "weights-v4" }));
+  assert.doesNotMatch(markup, /weights-v4|weights version/i);
+});

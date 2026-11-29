@@ -600,6 +600,14 @@ button, input { font: inherit; } button { cursor: pointer; }
 .price-footnote { margin: 12px 0 0; color: #829087; font-size: 10px; }
 .market-section .price-footnote { margin: 0; padding: 9px 13px 11px; border-top: 1px solid #eef2ed; }
 @media (max-width: 650px) { .price-summary-grid-three { grid-template-columns: 1fr; } .price-summary-grid-three .detail-metric + .detail-metric { border-left: 0; border-top: 1px solid #e5ebef; } }
+/* S3-02 AC1: the overall reading above the tabs, in the bars' label colors. */
+.sentiment-headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: -3px 0 18px; }
+.sentiment-headline-label { padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 650; }
+.sentiment-headline-value { color: #26332b; font-size: 26px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.sentiment-headline-caption { color: #8a978e; font-size: 12px; }
+.sentiment-headline.positive .sentiment-headline-label { background: #e8f6e9; color: #2d8a3a; }
+.sentiment-headline.neutral .sentiment-headline-label { background: #fdf1e1; color: #b86600; }
+.sentiment-headline.negative .sentiment-headline-label { background: #fde8e8; color: #c62828; }
 .sentiment-tabs { display: flex; gap: 10px; margin: -3px 0 20px; }
 .sentiment-tabs button { min-width: 76px; padding: 7px 16px; border: 1px solid #168746; border-radius: 999px; background: #fff; color: #168746; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; transition: background-color .16s ease, color .16s ease, box-shadow .16s ease; }
 .sentiment-tabs button:hover { background: #edf8ee; }
