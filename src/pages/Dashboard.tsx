@@ -2,10 +2,13 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AppShell, { Toast } from "../components/AppShell";
 import { useWatchlist } from "../components/watchlistStore";
-import { getSignalStatus, topics } from "../data";
+import { getSignalStatus, topics, type Quote } from "../data";
 import { getDashboardSections, type DashboardBucket } from "../dashboardData";
 import { emptyPublishedDashboardPayload, loadPublishedDashboardPayload } from "../api/publishedWatchlist";
 import { getCachedPreferences, getPreferences, getSessionToken, isAuthApiConfigured } from "../api/auth";
+import { loadDashboardPayload } from "../api/dashboard";
+import PriceCell from "../components/PriceCell";
+import { priceFootnote } from "../lib/priceFormat";
 import { formatNextMarketOpen, loadMarketStatus, type MarketStatus } from "../marketStatus";
 import "./Dashboard.css";
 
@@ -27,6 +30,8 @@ export default function Dashboard() {
   const [dashboardLoading, setDashboardLoading] = useState(apiConfigured);
   const [dashboardUnavailable, setDashboardUnavailable] = useState(!apiConfigured);
   const [marketStatus, setMarketStatus] = useState<MarketStatus | null>(null);
+  // Licensed closes by ticker from the dashboard API (decision 119), in one request; null while loading.
+  const [quotes, setQuotes] = useState<Map<string, Quote> | null>(null);
   const [selectedSectors, setSelectedSectors] = useState<string[]>(() => isDashboardPreview ? topics : getCachedPreferences()?.sectors ?? []);
   const [preferencesLoading, setPreferencesLoading] = useState(() => (
     isAuthApiConfigured() && Boolean(getSessionToken()) && !getCachedPreferences()?.sectors.length
@@ -34,6 +39,7 @@ export default function Dashboard() {
   const { isWatched, add, loading: watchlistLoading } = useWatchlist();
   const bucket: DashboardBucket = view === "Popular & Stable" ? "popular_stable" : "affordable_growing";
   const sections = getDashboardSections(payload, selectedSectors, bucket);
+  const quoteFor = (ticker: string) => quotes ? quotes.get(ticker) ?? null : undefined;
   const toggleSection = (sectionKey: string) => {
     setExpandedSections((current) => {
       const next = new Set(current);
@@ -55,6 +61,14 @@ export default function Dashboard() {
         setDashboardUnavailable(true);
       }
       setDashboardLoading(false);
+    });
+    loadDashboardPayload(controller.signal).then((prices) => {
+      const found = [...prices.affordable_growing, ...prices.popular_stable]
+        .flatMap((company) => company.quote ? [[company.ticker, company.quote] as const] : []);
+      setQuotes(new Map(found));
+    }).catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setQuotes(new Map());
     });
     const refreshMarketStatus = () => {
       loadMarketStatus(controller.signal).then(setMarketStatus).catch((error: unknown) => {
@@ -100,25 +114,28 @@ export default function Dashboard() {
       const isExpanded = expandedSections.has(sectionKey);
       const visibleItems = isExpanded ? section.items : section.items.slice(0, 10);
       const hasMoreItems = section.items.length > 10;
+      const footnote = priceFootnote(visibleItems.flatMap((company) => quotes?.get(company.ticker) ?? []));
       return <section className="market-section" key={section.name}>
         <div className="market-section-heading">
           <span className="sector-pill">{section.name}</span>
           <button className="view-all" type="button" aria-expanded={isExpanded} disabled={!hasMoreItems} onClick={() => toggleSection(sectionKey)}>{isExpanded ? "Show less ↑" : "View all →"}</button>
         </div>
         <div className="table-wrap"><table className="market-table" aria-busy={dashboardLoading}>
-          <colgroup><col className="market-company-column" /><col className="market-signal-column" /><col className="market-ark-column" /><col className="market-insider-column" /><col className="market-action-column" /></colgroup>
-          <thead><tr><th scope="col">Company / ticker</th><th scope="col">Signal status</th><th scope="col">ARK</th><th scope="col">Insider</th><th scope="col"><span className="market-action-label">Action</span></th></tr></thead>
-          <tbody>{section.items.length === 0 ? dashboardLoading ? [0, 1, 2].map((key) => <tr className="market-skeleton-row" key={key} aria-hidden="true"><td><span className="loading-bar loading-company" /><span className="loading-bar loading-subline" /></td><td><span className="loading-bar loading-metric" /></td><td><span className="loading-bar loading-metric" /></td><td><span className="loading-bar loading-metric" /></td><td><span className="loading-bar loading-action" /></td></tr>) : <tr><td><strong>—</strong><small>No companies in this sector right now</small></td><td>—</td><td>—</td><td>—</td><td><span className="watch-placeholder" aria-hidden="true" /></td></tr> : visibleItems.map((company) => {
+          <colgroup><col className="market-company-column" /><col className="market-signal-column" /><col className="market-price-column" /><col className="market-ark-column" /><col className="market-insider-column" /><col className="market-action-column" /></colgroup>
+          <thead><tr><th scope="col">Company / ticker</th><th scope="col">Signal status</th><th scope="col">Price</th><th scope="col">ARK</th><th scope="col">Insider</th><th scope="col"><span className="market-action-label">Action</span></th></tr></thead>
+          <tbody>{section.items.length === 0 ? dashboardLoading ? [0, 1, 2].map((key) => <tr className="market-skeleton-row" key={key} aria-hidden="true"><td><span className="loading-bar loading-company" /><span className="loading-bar loading-subline" /></td><td><span className="loading-bar loading-metric" /></td><td><span className="loading-bar loading-metric" /></td><td><span className="loading-bar loading-metric" /></td><td><span className="loading-bar loading-metric" /></td><td><span className="loading-bar loading-action" /></td></tr>) : <tr><td><strong>—</strong><small>No companies in this sector right now</small></td><td>—</td><td>—</td><td>—</td><td>—</td><td><span className="watch-placeholder" aria-hidden="true" /></td></tr> : visibleItems.map((company) => {
             const signal = getSignalStatus(company);
             return <tr className="market-company-row" key={company.ticker} data-rank={company.rank} onClick={() => navigate(`${companyRoute}${encodeURIComponent(company.ticker)}`)}>
               <td><button className="market-company-link" type="button" onClick={() => navigate(`${companyRoute}${encodeURIComponent(company.ticker)}`)} aria-label={`View ${company.name} (${company.ticker}) details`}><strong>{company.name}</strong><small>{company.ticker}</small></button></td>
               <td><span className={signal === "neutral" ? "signal-neutral" : signal === "down" ? "signal-down" : "signal-up"}>{signal === "neutral" ? "—" : signal === "down" ? "↓" : "↑"}</span></td>
+              <td><PriceCell quote={quoteFor(company.ticker)} /></td>
               <td className="published-signal">{company.arkSignal ? <><strong title={company.arkSignal.funds.join(", ") || undefined}>{signalCount(company.arkSignal.fundCount, "fund")}</strong>{company.arkSignal.totalWeight !== null && <small>{signalNumber.format(company.arkSignal.totalWeight)}% total weight</small>}</> : "—"}</td>
               <td className="published-signal">{company.insiderSignal ? <><strong>{signalCount(company.insiderSignal.buyCount, "buy", "buys")}</strong>{company.insiderSignal.insiderCount !== null && <small>{signalCount(company.insiderSignal.insiderCount, "insider")}</small>}</> : "—"}</td>
               <td><span className="watch-action">{watchlistLoading || isWatched(company.ticker) ? <span className="watch-placeholder" aria-hidden="true" /> : <button className="watch-button" onClick={(event) => { event.stopPropagation(); add(company.ticker); setToast("success"); }}>＋ Watchlist</button>}</span></td>
             </tr>;
           })}</tbody>
         </table></div>
+        {footnote && <p className="price-footnote">{footnote}</p>}
         {dashboardUnavailable && <p className="auth-muted-line" role="status">Backend data will appear here when the API is available.</p>}
       </section>;
     })}</div>}

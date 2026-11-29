@@ -7,7 +7,11 @@ export type Company = {
   change: string;
   sentiment: "Positive" | "Neutral" | "Watch";
   reason: string;
+  quote?: Quote | null;
 };
+
+// A licensed daily close (S3-01, decisions 118 and 119), as the dashboard API serves it.
+export type Quote = { close: number; changePercent: number | null; source: string; asOf: string; stale: boolean };
 
 export type SignalStatus = "up" | "neutral" | "down";
 
