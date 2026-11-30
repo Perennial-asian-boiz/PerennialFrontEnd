@@ -1,15 +1,21 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { addToWatchlist, getSessionToken, getWatchlist, isAuthApiConfigured, isRecoverySession, removeFromWatchlist } from "../api/auth";
+import { saveTicker } from "../lib/watchlistAdd";
 import { removeTicker, restoreTicker, withTickerAt, withoutTicker, type Removal } from "../lib/watchlistRemoval";
 
 type WatchlistContextValue = {
   tickers: string[];
   loading: boolean;
   isWatched: (ticker: string) => boolean;
-  /** S3-04: resolves once the ticker is saved; rejects, list unchanged, if the API call fails. */
+  /**
+   * S3-04: resolves once the ticker is saved, and only then joins the list. Rejects, list
+   * unchanged, if the API call fails, or with SignInRequiredError when nobody is signed in.
+   */
   add: (ticker: string) => Promise<void>;
+  /** True while an add's API call is in flight. */
+  isAdding: (ticker: string) => boolean;
   /** S3-06: resolves once the ticker is removed; rejects, list unchanged, if the API call fails. */
   remove: (ticker: string) => Promise<Removal>;
   /** S3-06 Undo: resolves once the ticker is saved again; rejects, list unchanged, if the API call fails. */
@@ -23,7 +29,10 @@ const WatchlistContext = createContext<WatchlistContextValue | null>(null);
 
 export function WatchlistProvider({ children }: { children: ReactNode }) {
   const [tickers, setTickers] = useState<string[]>([]);
+  const [adding, setAdding] = useState<string[]>([]);
   const [removing, setRemoving] = useState<string[]>([]);
+  // How many adds have been saved, so a list requested before one isn't shown after it.
+  const saves = useRef(0);
   const [loading, setLoading] = useState(() => (
     isAuthApiConfigured() && Boolean(getSessionToken()) && !isRecoverySession()
   ));
@@ -36,8 +45,14 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
         return;
       }
       setLoading(true);
+      const savesBefore = saves.current;
       getWatchlist()
-        .then((items) => setTickers(items.map((item) => item.ticker)))
+        .then((items) => {
+          // Refreshing an expired token mid-add reloads the list, which can then miss the
+          // ticker that add saved. Read it again instead of dropping the ticker.
+          if (saves.current !== savesBefore) loadWatchlist();
+          else setTickers(items.map((item) => item.ticker));
+        })
         .catch(() => setTickers([]))
         .finally(() => setLoading(false));
     };
@@ -52,15 +67,16 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
     isWatched: (ticker: string) => tickers.includes(ticker),
     add: async (ticker: string) => {
       if (tickers.includes(ticker)) return;
-      setTickers((current) => [...current, ticker]);
-      if (!hasApiSession()) return;
+      setAdding((current) => [...current, ticker]);
       try {
-        await addToWatchlist(ticker);
-      } catch (error) {
-        setTickers((current) => withoutTicker(current, ticker));
-        throw error;
+        await saveTicker(ticker, hasApiSession() ? addToWatchlist : null);
+        saves.current += 1;
+        setTickers((current) => withTickerAt(current, ticker, current.length));
+      } finally {
+        setAdding((current) => withoutTicker(current, ticker));
       }
     },
+    isAdding: (ticker: string) => adding.includes(ticker),
     remove: async (ticker: string) => {
       setRemoving((current) => [...current, ticker]);
       try {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AppShell, { Toast } from "../components/AppShell";
+import { useAddToWatchlist } from "../components/useAddToWatchlist";
 import { useWatchlist } from "../components/watchlistStore";
 import { getSignalStatus, topics, type Quote } from "../data";
 import { getDashboardSections, type DashboardBucket } from "../dashboardData";
@@ -24,7 +25,6 @@ export default function Dashboard() {
   const isDashboardPreview = location.pathname === "/dashboard-preview";
   const [view, setView] = useState("Affordable & Growing");
   const [expandedSections, setExpandedSections] = useState<Set<string>>(() => new Set());
-  const [toast, setToast] = useState<"success" | "error" | null>(null);
   const apiConfigured = Boolean(import.meta.env.VITE_API_URL?.trim());
   const [payload, setPayload] = useState(emptyPublishedDashboardPayload);
   const [dashboardLoading, setDashboardLoading] = useState(apiConfigured);
@@ -36,7 +36,8 @@ export default function Dashboard() {
   const [preferencesLoading, setPreferencesLoading] = useState(() => (
     isAuthApiConfigured() && Boolean(getSessionToken()) && !getCachedPreferences()?.sectors.length
   ));
-  const { isWatched, add, loading: watchlistLoading } = useWatchlist();
+  const { isWatched, isAdding, loading: watchlistLoading } = useWatchlist();
+  const { addCompany, toast, clearToast } = useAddToWatchlist();
   const bucket: DashboardBucket = view === "Popular & Stable" ? "popular_stable" : "affordable_growing";
   const sections = getDashboardSections(payload, selectedSectors, bucket);
   const quoteFor = (ticker: string) => quotes ? quotes.get(ticker) ?? null : undefined;
@@ -131,7 +132,7 @@ export default function Dashboard() {
               <td><PriceCell quote={quoteFor(company.ticker)} /></td>
               <td className="published-signal">{company.arkSignal ? <><strong title={company.arkSignal.funds.join(", ") || undefined}>{signalCount(company.arkSignal.fundCount, "fund")}</strong>{company.arkSignal.totalWeight !== null && <small>{signalNumber.format(company.arkSignal.totalWeight)}% total weight</small>}</> : "—"}</td>
               <td className="published-signal">{company.insiderSignal ? <><strong>{signalCount(company.insiderSignal.buyCount, "buy", "buys")}</strong>{company.insiderSignal.insiderCount !== null && <small>{signalCount(company.insiderSignal.insiderCount, "insider")}</small>}</> : "—"}</td>
-              <td><span className="watch-action">{watchlistLoading || isWatched(company.ticker) ? <span className="watch-placeholder" aria-hidden="true" /> : <button className="watch-button" onClick={(event) => { event.stopPropagation(); add(company.ticker).then(() => setToast("success"), () => setToast("error")); }}>＋ Watchlist</button>}</span></td>
+              <td><span className="watch-action">{watchlistLoading || isWatched(company.ticker) ? <span className="watch-placeholder" aria-hidden="true" /> : <button className="watch-button" disabled={isAdding(company.ticker)} onClick={(event) => { event.stopPropagation(); addCompany(company.ticker); }}>＋ Watchlist</button>}</span></td>
             </tr>;
           })}</tbody>
         </table></div>
@@ -139,6 +140,6 @@ export default function Dashboard() {
         {dashboardUnavailable && <p className="auth-muted-line" role="status">Backend data will appear here when the API is available.</p>}
       </section>;
     })}</div>}
-    {toast && <Toast type={toast} message={toast === "success" ? "Successfully added to your Watchlist" : "Couldn't add to your Watchlist. Nothing was saved."} onDone={() => setToast(null)} />}
+    {toast && <Toast type={toast} message={toast === "success" ? "Successfully added to your Watchlist" : "Couldn't add to your Watchlist. Nothing was saved."} onDone={clearToast} />}
   </AppShell>;
 }

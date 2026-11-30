@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { loadSecurityDetails, type SecurityDetails } from "../api/company";
 import { FinancialsApiError, loadFinancials, type FinancialsResponse } from "../api/financials";
 import AppShell, { Toast } from "../components/AppShell";
+import { useAddToWatchlist } from "../components/useAddToWatchlist";
 import ScoreBreakdown from "../components/ScoreBreakdown";
 import ScoreCard from "../components/ScoreCard";
 import PriceBreakdown from "../components/PriceBreakdown";
@@ -24,8 +25,8 @@ export default function Company() {
     security: null,
     error: "",
   });
-  const [toast, setToast] = useState<"success" | "error" | null>(null);
-  const { isWatched, add } = useWatchlist();
+  const { isWatched, isAdding, loading: watchlistLoading } = useWatchlist();
+  const { addCompany, toast, clearToast } = useAddToWatchlist();
   // Loaded alongside the details, not after them; the route resolves an alias itself.
   const score = useScore(symbol);
 
@@ -70,9 +71,10 @@ export default function Company() {
         <h1>{security ? name : symbol || "Company details"}</h1>
         {security && <><span className="company-detail-chip">{security.symbol}</span><span className="company-detail-chip company-detail-sector">{security.sector ?? "Sector unavailable"}</span></>}
       </div>
-      {loading ? <span className="loading-bar company-watch-loading" aria-hidden="true" /> : security && (isWatched(security.symbol)
+      {/* S3-04 AC 3: no "Add" until the saved list has loaded, so a saved company never offers it. */}
+      {loading || (security && watchlistLoading && !isWatched(security.symbol) && !isAdding(security.symbol)) ? <span className="loading-bar company-watch-loading" aria-hidden="true" /> : security && (isWatched(security.symbol)
         ? <button className="btn-primary company-detail-watch" type="button" disabled>✓ On watchlist</button>
-        : <button className="btn-primary company-detail-watch" type="button" onClick={() => { add(security.symbol).then(() => setToast("success"), () => setToast("error")); }}>＋ Add to watchlist</button>)}
+        : <button className="btn-primary company-detail-watch" type="button" disabled={isAdding(security.symbol)} onClick={() => addCompany(security.symbol)}>{isAdding(security.symbol) ? "Adding…" : "＋ Add to watchlist"}</button>)}
     </div>
     {!symbol ? <p className="auth-muted-line" role="status">Search for a company to view its details.</p> : loading ? <div className="company-loading" role="status" aria-label={`Loading ${symbol} company details`}>
       <div className="section-heading"><span className="loading-bar company-loading-heading" /></div>
@@ -92,7 +94,7 @@ export default function Company() {
       <WhyPanel state={score} filingsUrl={filingsUrl} />
       <FinancialsSection symbol={security.symbol} companyName={name} publicFloat={security.publicFloat ?? null} />
     </>}
-    {toast && <Toast type={toast} message={toast === "success" ? "Successfully added to your Watchlist" : "Couldn't add to your Watchlist. Nothing was saved."} onDone={() => setToast(null)} />}
+    {toast && <Toast type={toast} message={toast === "success" ? "Successfully added to your Watchlist" : "Couldn't add to your Watchlist. Nothing was saved."} onDone={clearToast} />}
   </AppShell>;
 }
 
