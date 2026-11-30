@@ -169,6 +169,9 @@ button, input { font: inherit; } button { cursor: pointer; }
 }
 
 @media (min-width: 901px) {
+  /* The desktop app scrolls inside main, never into a second blank document. */
+  html:has(.app-shell), body:has(.app-shell) { height: 100%; overflow: hidden; }
+  .app-shell .main-area { overscroll-behavior-y: contain; }
   .main-area { margin-left: 205px; padding-top: 78px; }
   .page-content { padding: 34px 42px 64px; }
   .topbar { left: 205px; }
