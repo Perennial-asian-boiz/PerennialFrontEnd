@@ -131,7 +131,7 @@ export default function Dashboard() {
               <td><PriceCell quote={quoteFor(company.ticker)} /></td>
               <td className="published-signal">{company.arkSignal ? <><strong title={company.arkSignal.funds.join(", ") || undefined}>{signalCount(company.arkSignal.fundCount, "fund")}</strong>{company.arkSignal.totalWeight !== null && <small>{signalNumber.format(company.arkSignal.totalWeight)}% total weight</small>}</> : "—"}</td>
               <td className="published-signal">{company.insiderSignal ? <><strong>{signalCount(company.insiderSignal.buyCount, "buy", "buys")}</strong>{company.insiderSignal.insiderCount !== null && <small>{signalCount(company.insiderSignal.insiderCount, "insider")}</small>}</> : "—"}</td>
-              <td><span className="watch-action">{watchlistLoading || isWatched(company.ticker) ? <span className="watch-placeholder" aria-hidden="true" /> : <button className="watch-button" onClick={(event) => { event.stopPropagation(); add(company.ticker); setToast("success"); }}>＋ Watchlist</button>}</span></td>
+              <td><span className="watch-action">{watchlistLoading || isWatched(company.ticker) ? <span className="watch-placeholder" aria-hidden="true" /> : <button className="watch-button" onClick={(event) => { event.stopPropagation(); add(company.ticker).then(() => setToast("success"), () => setToast("error")); }}>＋ Watchlist</button>}</span></td>
             </tr>;
           })}</tbody>
         </table></div>
@@ -139,6 +139,6 @@ export default function Dashboard() {
         {dashboardUnavailable && <p className="auth-muted-line" role="status">Backend data will appear here when the API is available.</p>}
       </section>;
     })}</div>}
-    {toast && <Toast type={toast} message="Successfully added to your Watchlist" onDone={() => setToast(null)} />}
+    {toast && <Toast type={toast} message={toast === "success" ? "Successfully added to your Watchlist" : "Couldn't add to your Watchlist. Nothing was saved."} onDone={() => setToast(null)} />}
   </AppShell>;
 }

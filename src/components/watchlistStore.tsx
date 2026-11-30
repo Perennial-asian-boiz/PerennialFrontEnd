@@ -8,7 +8,8 @@ type WatchlistContextValue = {
   tickers: string[];
   loading: boolean;
   isWatched: (ticker: string) => boolean;
-  add: (ticker: string) => void;
+  /** S3-04: resolves once the ticker is saved; rejects, list unchanged, if the API call fails. */
+  add: (ticker: string) => Promise<void>;
   /** S3-06: resolves once the ticker is removed; rejects, list unchanged, if the API call fails. */
   remove: (ticker: string) => Promise<Removal>;
   /** S3-06 Undo: resolves once the ticker is saved again; rejects, list unchanged, if the API call fails. */
@@ -49,11 +50,15 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
     tickers,
     loading,
     isWatched: (ticker: string) => tickers.includes(ticker),
-    add: (ticker: string) => {
+    add: async (ticker: string) => {
       if (tickers.includes(ticker)) return;
       setTickers((current) => [...current, ticker]);
-      if (isAuthApiConfigured() && getSessionToken() && !isRecoverySession()) {
-        void addToWatchlist(ticker).catch(() => setTickers((current) => current.filter((item) => item !== ticker)));
+      if (!hasApiSession()) return;
+      try {
+        await addToWatchlist(ticker);
+      } catch (error) {
+        setTickers((current) => withoutTicker(current, ticker));
+        throw error;
       }
     },
     remove: async (ticker: string) => {

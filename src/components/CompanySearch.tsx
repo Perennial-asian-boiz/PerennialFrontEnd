@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { COMPANY_SEARCH_PAGE_SIZE, searchCompanies, type CompanySearchResult } from "../api/companySearch";
+import { COMPANY_SEARCH_MIN_LENGTH, COMPANY_SEARCH_PAGE_SIZE, searchCompanies, type CompanySearchResult } from "../api/companySearch";
 
 type SearchState = {
   query: string;
@@ -25,14 +25,16 @@ export default function CompanySearch({ isWatched }: { isWatched: (ticker: strin
   const listId = useId();
   const navigate = useNavigate();
   const trimmedQuery = query.trim();
+  // S3-05 AC 1: the search runs from 2 characters.
+  const searchable = trimmedQuery.length >= COMPANY_SEARCH_MIN_LENGTH;
   const current = state.query === trimmedQuery;
   const results = current ? state.results : [];
   const loading = !current || state.loading || state.offset !== offset;
   const error = current && state.error;
-  const expanded = open && Boolean(trimmedQuery);
+  const expanded = open && searchable;
 
   useEffect(() => {
-    if (!trimmedQuery) return;
+    if (!searchable) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       setState((previous) => ({
@@ -59,7 +61,7 @@ export default function CompanySearch({ isWatched }: { isWatched: (ticker: strin
       });
     }, offset === 0 ? 200 : 0);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [trimmedQuery, offset, attempt]);
+  }, [trimmedQuery, searchable, offset, attempt]);
 
   useEffect(() => {
     const dismiss = (event: PointerEvent) => {
@@ -132,7 +134,7 @@ export default function CompanySearch({ isWatched }: { isWatched: (ticker: strin
       </div>
       {loading && <div className="search-empty" role="status">{results.length ? "Loading more companies…" : "Searching companies…"}</div>}
       {error && <div className="search-empty" role="status">Could not load companies. <button type="button" className="search-retry" onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>}
-      {!loading && !error && results.length === 0 && <div className="search-empty" role="status">No companies found.</div>}
+      {!loading && !error && results.length === 0 && <div className="search-empty" role="status">No matches</div>}
       {!loading && !error && current && state.hasMore && <button className="search-load-more" type="button" onClick={loadMore}>Load more companies</button>}
     </div>}
   </div>;

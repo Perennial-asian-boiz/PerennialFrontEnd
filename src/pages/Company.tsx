@@ -24,7 +24,7 @@ export default function Company() {
     security: null,
     error: "",
   });
-  const [toast, setToast] = useState<"success" | null>(null);
+  const [toast, setToast] = useState<"success" | "error" | null>(null);
   const { isWatched, add } = useWatchlist();
   // Loaded alongside the details, not after them; the route resolves an alias itself.
   const score = useScore(symbol);
@@ -70,7 +70,9 @@ export default function Company() {
         <h1>{security ? name : symbol || "Company details"}</h1>
         {security && <><span className="company-detail-chip">{security.symbol}</span><span className="company-detail-chip company-detail-sector">{security.sector ?? "Sector unavailable"}</span></>}
       </div>
-      {loading ? <span className="loading-bar company-watch-loading" aria-hidden="true" /> : security && !isWatched(security.symbol) && <button className="btn-primary company-detail-watch" onClick={() => { add(security.symbol); setToast("success"); }}>＋ Add to watchlist</button>}
+      {loading ? <span className="loading-bar company-watch-loading" aria-hidden="true" /> : security && (isWatched(security.symbol)
+        ? <button className="btn-primary company-detail-watch" type="button" disabled>✓ On watchlist</button>
+        : <button className="btn-primary company-detail-watch" type="button" onClick={() => { add(security.symbol).then(() => setToast("success"), () => setToast("error")); }}>＋ Add to watchlist</button>)}
     </div>
     {!symbol ? <p className="auth-muted-line" role="status">Search for a company to view its details.</p> : loading ? <div className="company-loading" role="status" aria-label={`Loading ${symbol} company details`}>
       <div className="section-heading"><span className="loading-bar company-loading-heading" /></div>
@@ -90,7 +92,7 @@ export default function Company() {
       <WhyPanel state={score} filingsUrl={filingsUrl} />
       <FinancialsSection symbol={security.symbol} companyName={name} publicFloat={security.publicFloat ?? null} />
     </>}
-    {toast && <Toast type="success" message="Successfully added to your Watchlist" onDone={() => setToast(null)} />}
+    {toast && <Toast type={toast} message={toast === "success" ? "Successfully added to your Watchlist" : "Couldn't add to your Watchlist. Nothing was saved."} onDone={() => setToast(null)} />}
   </AppShell>;
 }
 

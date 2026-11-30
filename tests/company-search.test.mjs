@@ -13,7 +13,7 @@ beforeEach(async () => {
     { symbol: "NVDA", name: "NVIDIA Corporation", sector: "Technology" },
     { symbol: "NHEALTH", name: "New Health", sector: "Healthcare" },
     { symbol: "NONAME", name: null, sector: null },
-  ], limit: 50, offset: 0, has_more: false };
+  ], limit: 10, offset: 0, has_more: false };
   globalThis.fetch = async (url, options) => {
     calls.push({ url: String(url), options });
     return Response.json(payload);
@@ -30,7 +30,7 @@ test("single-letter search uses the global API without sectors or publication fi
   assert.deepEqual(page.results.map((row) => row.symbol), ["NVDA", "NHEALTH", "NONAME"]);
   const url = new URL(calls[0].url);
   assert.equal(url.pathname, "/v1/securities");
-  assert.deepEqual([...url.searchParams], [["q", "N"], ["limit", "50"], ["offset", "0"]]);
+  assert.deepEqual([...url.searchParams], [["q", "N"], ["limit", "10"], ["offset", "0"]]);
 });
 
 test("blank query never requests the database", async () => {
@@ -40,11 +40,11 @@ test("blank query never requests the database", async () => {
 
 test("query characters are URL encoded and the next page carries its offset", async () => {
   payload.query = "A&B /%";
-  payload.offset = 50;
-  await api.searchCompanies("A&B /%", 50);
+  payload.offset = 10;
+  await api.searchCompanies("A&B /%", 10);
   const url = new URL(calls[0].url);
   assert.equal(url.searchParams.get("q"), "A&B /%");
-  assert.equal(url.searchParams.get("offset"), "50");
+  assert.equal(url.searchParams.get("offset"), "10");
 });
 
 test("cancellation is passed through so stale searches can be discarded", async () => {
