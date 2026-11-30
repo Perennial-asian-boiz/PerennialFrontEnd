@@ -12,7 +12,9 @@ export type CompanySearchPage = {
   has_more: boolean;
 };
 
-export const COMPANY_SEARCH_PAGE_SIZE = 50;
+// S3-05 AC 1: the search runs from 2 characters and shows up to 10 companies at a time.
+export const COMPANY_SEARCH_PAGE_SIZE = 10;
+export const COMPANY_SEARCH_MIN_LENGTH = 2;
 
 export async function searchCompanies(query: string, offset = 0, signal?: AbortSignal): Promise<CompanySearchPage> {
   const normalizedQuery = query.trim();
