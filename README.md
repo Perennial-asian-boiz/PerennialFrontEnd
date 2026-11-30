@@ -39,7 +39,7 @@ unused imports and variables fail the type check (`noUnusedLocals`).
 | `/setup` | Onboarding — interests and risk comfort | Saved to the signed-in account through FastAPI |
 | `/confirmation` | Setup confirmation | Shows selected sectors and risk profile |
 | `/watchlist` | Watchlist | Account-owned tickers from the backend; temporary company metadata. A ticker is removed through `DELETE /v1/me/watchlist/{ticker}`, with Undo for 5 seconds |
-| `/company` | Company detail | Score, breakdown, why-panel, financials and Sentiment Pulse from the API; price placeholder |
+| `/company/:symbol` | Company detail | Open to visitors; "Add to watchlist" saves through `POST /v1/me/watchlist` and asks a visitor to sign in. Score, breakdown, why-panel, financials and Sentiment Pulse from the API; price placeholder |
 | `/why` | Why this company | Placeholder values |
 | `/insights` | Insights | Empty |
 | `/profile` | Profile and notification toggles | Verified identity and saved sectors |
@@ -163,6 +163,32 @@ and its share of the reading's weight. It is hidden when News lacks coverage. Sp
 `trend` lists daily values ending today): `ZZSA` (both tabs), `ZZBK` (social not enough coverage), `ZZNR` (no
 breakdown), any other mock ticker (no reading).
 
+### Adding to the watchlist (S3-04)
+
+The company page and the dashboard rows add a company through `POST /v1/me/watchlist`
+(`useAddToWatchlist`, `watchlistStore.tsx`, `src/lib/watchlistAdd.ts`). The API call runs
+first, and the ticker joins the list only after it succeeds, as removal does (S3-06):
+
+| AC | What happens |
+|---|---|
+| AC 1 Happy path | The company page's button reads "Adding…" (the dashboard's is disabled) until the API has saved the ticker. Then the success toast shows, and the ticker is on the Watchlist page. |
+| AC 2 Persistence | The list is loaded from the account with `GET /v1/me/watchlist` at startup and whenever the session changes; it isn't kept in the browser. |
+| AC 3 Duplicate | A saved company shows a disabled "✓ On watchlist" on its page. While the list loads, the page shows a placeholder, so a saved company doesn't offer "Add". The backend also ignores a repeated add. |
+| AC 4 Auth | A visitor can open `/company/:symbol`. Selecting "Add to watchlist" opens the login page with "Sign in to add companies to your watchlist.", and nothing is sent or saved. A session that can't be refreshed (a `401`) gets the same prompt. |
+| AC 5 Error | Any other failure shows an error toast and leaves the list as it was. |
+
+If refreshing an expired token reloads the list during an add, a list requested before the
+save is read again, so it can't drop the ticker that was just saved.
+
+**Visitor access:** only `/company/:symbol` uses `<RequireAuth allowVisitors>`; its data comes
+from the backend's public read routes. The app's account pages still send visitors to Login.
+A visitor sees "Sign in" in the top bar, with no profile or Logout. The home page needs a
+login, so a visitor reaches a company page by its link. Signing in leads to Dashboard (or
+onboarding), not back to the company.
+
+**Tests:** `tests/watchlist-add.test.mjs` covers the save rules, the login message, visitor
+access and the top bar.
+
 ### Simple authentication client
 
 `src/api/auth.ts` contains the small typed client for the Sprint 1 account API.
@@ -198,7 +224,8 @@ the setup. SMTP/template work is still required for real login OTP delivery.
 Only access/refresh tokens and the pending challenge live in tab-scoped
 `sessionStorage`; `clearSession()` removes both tokens. Expired access tokens
 refresh through the backend once; concurrent requests share a refresh.
-Invalid/revoked sessions redirect to Login. A temporary network/provider outage
+Invalid/revoked sessions redirect to Login, except on `/company/:symbol`, which
+then opens as it does for a visitor (S3-04). A temporary network/provider outage
 shows a retry option rather than erasing the session. Preferences, watchlist
 items and settings live in the backend database, not `localStorage`.
 Recovery sessions cannot access app data. Password changes and logout revoke
