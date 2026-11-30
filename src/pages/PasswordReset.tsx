@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import AppShell, { Toast } from "../components/AppShell";
-import { AuthApiError, changePassword, clearSession, getSessionToken, isAuthApiConfigured } from "../api/auth";
+import { changePassword, clearSession, getSessionToken, isAuthApiConfigured } from "../api/auth";
+import { passwordChangeFailure } from "../lib/passwordChange";
 import PasswordRequirements from "../components/PasswordRequirements";
 import { isPasswordValid, passwordRequirementsMessage } from "../lib/passwordRequirements";
 
@@ -49,7 +50,13 @@ export default function PasswordReset() {
       setIsComplete(true);
       setShowToast(true);
     } catch (caught) {
-      setError(caught instanceof AuthApiError ? caught.message : "Unable to change your password.");
+      const failure = passwordChangeFailure(caught);
+      if (failure.kind === "sign_in_again") {
+        navigate("/login", { replace: true, state: { notice: failure.notice } });
+        clearSession();
+        return;
+      }
+      setError(failure.message);
     } finally {
       setIsSaving(false);
     }

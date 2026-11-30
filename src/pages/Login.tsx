@@ -7,7 +7,8 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  // A page that signed the user out can say why (S3-07: "Sign in again to change your password.").
+  const [notice, setNotice] = useState(typeof location.state?.notice === "string" ? location.state.notice : "");
   const [emailConfirmed, setEmailConfirmed] = useState(Boolean(location.state?.emailConfirmed));
   const [invalidFields, setInvalidFields] = useState(false);
   const [busy, setBusy] = useState(false);
