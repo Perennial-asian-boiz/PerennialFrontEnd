@@ -58,7 +58,9 @@ function App() {
         <Route path="/insights" element={<Protected><Insights /></Protected>} />
         <Route path="/watchlist" element={<Protected><Watchlist /></Protected>} />
         <Route path="/company" element={<Protected><Company /></Protected>} />
-        <Route path="/company/:symbol" element={<Protected><Company /></Protected>} />
+        {/* S3-04 AC 4: the company API is public, so visitors can read a company page and are
+            asked to sign in when they select "Add to watchlist". */}
+        <Route path="/company/:symbol" element={<RequireAuth allowVisitors><Company /></RequireAuth>} />
         <Route path="/why" element={<Protected><WhyCompany /></Protected>} />
         <Route path="/settings" element={<Protected><Settings /></Protected>} />
       </Routes></WatchlistProvider>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { clearSession, logout } from "../api/auth";
+import { clearSession, getSessionToken, logout } from "../api/auth";
 import { useAuthUser } from "./authUserContext";
 import { useWatchlist } from "./watchlistStore";
 import CompanySearch from "./CompanySearch";
@@ -36,6 +36,8 @@ export default function AppShell({ className = "", children, title, subtitle, he
   const homePath = isLocalPreview ? "/dashboard-preview" : "/";
   const user = useAuthUser();
   const { isWatched } = useWatchlist();
+  // Company pages are open to visitors (S3-04 AC 4), who get "Sign in", not a profile and Logout.
+  const signedIn = Boolean(getSessionToken());
   const profileName = user?.full_name.trim() || user?.email || "Account";
   const nameParts = profileName.split(/\s+/);
   const initials = (nameParts.length > 1
@@ -54,11 +56,11 @@ export default function AppShell({ className = "", children, title, subtitle, he
         <div className="brand" onClick={() => navigate(homePath)} role="button" tabIndex={0}><PerennialLogo /></div>
         <div className="sidebar-label">Explore</div>
         <nav className="sidebar-nav">{navItems.map(([icon, label, path]) => { const to = path === "/" ? homePath : path; return <NavLink key={path} to={to} end={path === "/"} onClick={() => setOpen(false)} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}><span className="nav-icon"><Icon name={icon} /></span>{label}</NavLink>; })}</nav>
-        {!hideSidebarLogout && <div className="sidebar-footer"><button className="nav-link sidebar-logout" onClick={handleLogout}><span className="nav-icon"><Icon name="logout" /></span>Logout</button></div>}
+        {signedIn && !hideSidebarLogout && <div className="sidebar-footer"><button className="nav-link sidebar-logout" onClick={handleLogout}><span className="nav-icon"><Icon name="logout" /></span>Logout</button></div>}
       </aside>
       {open && <button className="mobile-overlay" onClick={() => setOpen(false)} aria-label="Close menu" />}
       <main className="main-area">
-        <header className="topbar"><button className="menu-button" onClick={() => setOpen(true)} aria-label="Open menu">☰</button><div className="topbar-actions"><CompanySearch isWatched={isWatched} /><button className="profile-chip" onClick={() => navigate("/profile")}><span className="profile-avatar">{initials}</span><span className="profile-copy"><strong>{profileName}</strong><small>{user?.is_verified ? "Verified Investor" : "Investor"}</small></span><span className="profile-chevron">⌄</span></button></div></header>
+        <header className="topbar"><button className="menu-button" onClick={() => setOpen(true)} aria-label="Open menu">☰</button><div className="topbar-actions"><CompanySearch isWatched={isWatched} />{signedIn ? <button className="profile-chip" onClick={() => navigate("/profile")}><span className="profile-avatar">{initials}</span><span className="profile-copy"><strong>{profileName}</strong><small>{user?.is_verified ? "Verified Investor" : "Investor"}</small></span><span className="profile-chevron">⌄</span></button> : <button className="btn-primary topbar-sign-in" type="button" onClick={() => navigate("/login")}>Sign in</button>}</div></header>
         <div className="page-content">{!hidePageHeading && <div className="page-heading"><div className="page-heading-copy"><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{headerActions}</div>}{children}</div>
       </main>
     </div>
