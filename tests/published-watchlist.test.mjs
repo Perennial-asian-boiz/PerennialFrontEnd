@@ -5,8 +5,8 @@ import { tsxLoader } from "./render-tsx.mjs";
 const originalFetch = globalThis.fetch;
 let loader, api, sections, publication, display, requests, respond;
 
-function entry(ticker, rank, ark = null, insider = null) {
-  return { ticker, rank, signals: { ark, insider, congress: null, short_interest: null } };
+function entry(ticker, rank, ark = null, insider = null, congress = null) {
+  return { ticker, rank, signals: { ark, insider, congress, short_interest: null } };
 }
 
 function company(ticker, sector = "Technology") {
@@ -68,6 +68,46 @@ test("grouping by selected sectors retains publication rank within each sector a
     ["Healthcare", ["TWO"]], ["Technology", ["ONE", "THREE"]],
   ]);
   assert.deepEqual(data.popular_stable.map((row) => row.ticker), ["FIVE", "SIX"]);
+});
+
+test("Popular & Stable preserves published Congress buys and distinct members, independent of ARK and metadata", async () => {
+  publication.watchlist.popular_stable = [
+    entry("MSFT", 2, { fund_count: 9, total_weight: 40 }, { buy_count: 3, distinct_insider_count: 2 }, { buy_count: 37, distinct_buyer_count: 11 }),
+    entry("AAPL", 1, null, null, { buy_count: 27, distinct_buyer_count: 10 }),
+  ];
+  display.popular_stable = [company("MSFT"), company("AAPL")];
+  display.popular_stable[0].congressSignal = { buyCount: 999, memberCount: 999 };
+  const { popular_stable: rows } = await api.loadPublishedDashboardPayload();
+  assert.deepEqual(rows.map((row) => row.ticker), ["AAPL", "MSFT"]);
+  assert.deepEqual(rows.map((row) => row.congressSignal), [
+    { buyCount: 27, memberCount: 10 }, { buyCount: 37, memberCount: 11 },
+  ]);
+  assert.equal(rows[1].arkSignal.fundCount, 9);
+  assert.equal(rows[1].insiderSignal.insiderCount, 2);
+});
+
+test("Congress missing values stay unavailable and reported zero counts stay zero", async () => {
+  publication.watchlist.popular_stable = [
+    entry("NONE", 1),
+    entry("ZERO", 2, null, null, { buy_count: 0, distinct_buyer_count: 0 }),
+    entry("PARTIAL", 3, null, null, { buy_count: 1 }),
+  ];
+  display.popular_stable = [company("NONE"), company("ZERO"), company("PARTIAL")];
+  const { popular_stable: rows } = await api.loadPublishedDashboardPayload();
+  assert.deepEqual(rows.map((row) => row.congressSignal), [
+    null, { buyCount: 0, memberCount: 0 }, { buyCount: 1, memberCount: null },
+  ]);
+});
+
+test("invalid Congress counts cannot be rendered as genuine signals", async () => {
+  for (const congress of [
+    "invalid", {}, { buy_count: -1 }, { buy_count: "37" },
+    { buy_count: 1.5 }, { buy_count: 1, distinct_buyer_count: -1 },
+    { buy_count: 1, distinct_buyer_count: 0.5 },
+  ]) {
+    publication.watchlist.popular_stable = [entry("MSFT", 1, null, null, congress)];
+    await assert.rejects(api.loadPublishedDashboardPayload(), /response is invalid/);
+  }
 });
 
 test("missing signals stay null, while reported zero values stay zero", async () => {
