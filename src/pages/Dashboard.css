@@ -1,4 +1,4 @@
-/* Five dashboard columns: company, overall signal, ARK, insider and action. */
+/* Company, overall signal, price, ARK/Congress, insider and action. */
 .dashboard-shell .market-table { width: 100%; min-width: 0; table-layout: fixed; }
 .dashboard-shell .market-table col.market-company-column { width: 22%; }
 .dashboard-shell .market-table col.market-signal-column { width: 12%; }
@@ -73,7 +73,7 @@
   .dashboard-shell .market-table th:nth-child(2),
   .dashboard-shell .market-table td:nth-child(2) { grid-column: 2; }
   .dashboard-shell .market-table th:nth-child(2) { font-size: 0; }
-  .dashboard-shell .market-table th:nth-child(2)::after { content: "Signal"; font-size: 8px; white-space: nowrap; }
+  .dashboard-shell .market-table th:nth-child(2)::after { content: "Signal"; font-size: 8px; white-space: normal; }
   .dashboard-shell .market-table th:nth-child(3),
   .dashboard-shell .market-table td:nth-child(3) { grid-column: 3; }
   .dashboard-shell .market-table th:nth-child(4),

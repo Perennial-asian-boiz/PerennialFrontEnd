@@ -14,10 +14,16 @@ export type InsiderSignal = {
   insiderCount: number | null;
 };
 
+export type CongressSignal = {
+  buyCount: number;
+  memberCount: number | null;
+};
+
 export type PublishedDashboardCompany = Company & {
   rank: number;
   arkSignal: ArkSignal | null;
   insiderSignal: InsiderSignal | null;
+  congressSignal: CongressSignal | null;
 };
 
 export type PublishedDashboardPayload = Record<DashboardBucket, PublishedDashboardCompany[]>;
@@ -32,6 +38,7 @@ type PublishedEntry = {
   rank: number;
   arkSignal: ArkSignal | null;
   insiderSignal: InsiderSignal | null;
+  congressSignal: CongressSignal | null;
 };
 
 const buckets: DashboardBucket[] = ["affordable_growing", "popular_stable"];
@@ -74,6 +81,15 @@ function insiderSignal(value: unknown): InsiderSignal | null {
   };
 }
 
+function congressSignal(value: unknown): CongressSignal | null {
+  if (value == null) return null;
+  if (!object(value)) invalidResponse();
+  return {
+    buyCount: count(value.buy_count),
+    memberCount: value.distinct_buyer_count == null ? null : count(value.distinct_buyer_count),
+  };
+}
+
 function parsePublication(value: unknown): Record<DashboardBucket, PublishedEntry[]> {
   if (!object(value) || value.api_version !== "v1" || !object(value.publication)
     || typeof value.publication.id !== "number" || !object(value.watchlist)) invalidResponse();
@@ -89,7 +105,12 @@ function parsePublication(value: unknown): Record<DashboardBucket, PublishedEntr
       const rank = count(record.rank);
       if (rank === 0 || seen.has(ticker)) invalidResponse();
       seen.add(ticker);
-      return { ticker, rank, arkSignal: arkSignal(record.signals.ark), insiderSignal: insiderSignal(record.signals.insider) };
+      return {
+        ticker, rank,
+        arkSignal: arkSignal(record.signals.ark),
+        insiderSignal: insiderSignal(record.signals.insider),
+        congressSignal: congressSignal(record.signals.congress),
+      };
     }).sort((a, b) => a.rank - b.rank);
   }
   return result;
@@ -146,7 +167,7 @@ async function fetchDashboard(url: string): Promise<PublishedDashboardPayload> {
       ...metadata.get(entry.ticker),
       // No price or price change is provided by the published contract.
       price: "—", change: "—", rank: entry.rank,
-      arkSignal: entry.arkSignal, insiderSignal: entry.insiderSignal,
+      arkSignal: entry.arkSignal, insiderSignal: entry.insiderSignal, congressSignal: entry.congressSignal,
     }));
   }
   return result;

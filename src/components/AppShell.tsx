@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { clearSession, logout } from "../api/auth";
@@ -31,6 +31,15 @@ export default function AppShell({ className = "", children, title, subtitle, he
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (location.pathname.startsWith("/company/") || location.pathname.startsWith("/company-preview/")) {
+      // Desktop scrolls main; phone/tablet scroll the document. A new company
+      // must start at its heading in either layout, including ticker changes.
+      mainRef.current?.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [location.pathname]);
   const isLocalPreview = location.pathname === "/dashboard-preview"
     || location.pathname.startsWith("/company-preview/");
   const homePath = isLocalPreview ? "/dashboard-preview" : "/";
@@ -57,7 +66,7 @@ export default function AppShell({ className = "", children, title, subtitle, he
         {!hideSidebarLogout && <div className="sidebar-footer"><button className="nav-link sidebar-logout" onClick={handleLogout}><span className="nav-icon"><Icon name="logout" /></span>Logout</button></div>}
       </aside>
       {open && <button className="mobile-overlay" onClick={() => setOpen(false)} aria-label="Close menu" />}
-      <main className="main-area">
+      <main className="main-area" ref={mainRef}>
         <header className="topbar"><button className="menu-button" onClick={() => setOpen(true)} aria-label="Open menu">☰</button><div className="topbar-actions"><CompanySearch isWatched={isWatched} /><button className="profile-chip" onClick={() => navigate("/profile")}><span className="profile-avatar">{initials}</span><span className="profile-copy"><strong>{profileName}</strong><small>{user?.is_verified ? "Verified Investor" : "Investor"}</small></span><span className="profile-chevron">⌄</span></button></div></header>
         <div className="page-content">{!hidePageHeading && <div className="page-heading"><div className="page-heading-copy"><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{headerActions}</div>}{children}</div>
       </main>
