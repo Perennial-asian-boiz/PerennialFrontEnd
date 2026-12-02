@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AuthShell } from "../components/AppShell";
 import { AuthApiError, signup } from "../api/auth";
 import { validateSignup, type SignupErrors, type SignupValues } from "../lib/signupValidation";
@@ -93,6 +93,7 @@ export default function Signup() {
         {fieldErrors.confirmPassword && <p id="confirm-error" className="field-error" role="alert">{fieldErrors.confirmPassword}</p>}
       </div>
       {error && <p className="auth-error" role="alert">{error}</p>}
+      <p className="signup-legal">By creating an account you agree to the <Link to="/terms">Terms of Use</Link> and have read the <Link to="/privacy">Privacy Disclosure</Link>.</p>
       <div className="signup-actions"><button className="btn-primary" type="submit" disabled={busy}>{busy ? "Creating account..." : "Create account"}</button></div>
       <p className="signup-login">Already have an account? <button className="inline-link" type="button" onClick={() => navigate("/login")}>Sign in</button></p>
     </form>
