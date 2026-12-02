@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AppShell from "../components/AppShell";
 import { clearSession, getCachedNotificationSettings, getNotificationSettings, getSessionToken, isAuthApiConfigured, logout, saveNotificationSettings, type NotificationSettings } from "../api/auth";
 import { useAuthUser } from "../components/authUserContext";
@@ -88,6 +88,7 @@ export default function Settings() {
       <button className="settings-card settings-action-card" type="button" onClick={() => navigate("/profile")}><div className="settings-card-heading"><SettingsIcon name="profile" /><div><h2>Your Profile</h2><p>Your name, email and sectors of interest.</p></div></div><span className="settings-action-link">View profile</span></button>
       <button className="settings-card settings-action-card" type="button" onClick={() => navigate("/setup#risk-comfort", { state: { returnToSettings: true } })}><div className="settings-card-heading"><SettingsIcon name="preferences" /><div><h2>Update Preference</h2><p>Sectors of interest and risk level.</p></div></div></button>
       <button className="settings-card settings-action-card" type="button" onClick={() => navigate("/settings/password")}><div className="settings-card-heading"><SettingsIcon name="security" /><div><div className="settings-title-line"><h2>Change your password</h2></div><p>Update the password you sign in with.</p></div></div><span className="settings-security-button">Change password</span></button>
+      <section className="settings-card settings-action-card"><div className="settings-card-heading"><SettingsIcon name="preferences" /><div><h2>Privacy &amp; Terms</h2><p>What we store, where the data comes from, and why Perennial isn't financial advice.</p></div></div><span className="settings-legal-links"><Link className="settings-action-link" to="/privacy">Privacy Disclosure</Link><Link className="settings-action-link" to="/terms">Terms of Use</Link></span></section>
       <button className="settings-card settings-logout-card" type="button" onClick={handleLogout}><SettingsIcon name="logout" /><span>Log out</span></button>
     </div>
   </AppShell>;
