@@ -27,7 +27,14 @@ beforeEach(async () => {
 });
 afterEach(async () => { globalThis.fetch = originalFetch; await loader.cleanup(); });
 
-const render = (state) => renderToStaticMarkup(createElement(view.PriceBreakdownView, { state }));
+// The fair value half is covered in fair-value.test.mjs; here it is the staging default.
+const NOT_VALUED = {
+  api_version: "v1", symbol: "PLTR", status: "unavailable", reason: "not_valued", model_version: null,
+  method: null, as_of: null, currency: null, low: null, base: null, high: null, position: null,
+  price_as_of: null, inputs: null, assumptions: null,
+};
+const render = (state) => renderToStaticMarkup(createElement(view.PriceBreakdownView,
+  { price: state, fairValue: { kind: "ready", fairValue: NOT_VALUED } }));
 const ready = (price) => render({ kind: "ready", price });
 
 test("AC 1: the latest close, the day's change in dollars and percent, and the 52-week range", () => {
@@ -40,10 +47,11 @@ test("AC 1: the latest close, the day's change in dollars and percent, and the 5
   assert.match(html, /dateTime="2025-11-21"/);
 });
 
-test("the card uses the Figma wording, and fair value reads N/A until Perennial computes one", () => {
+test("the card uses the Figma wording, and fair value says when it isn't calculated yet", () => {
   for (const html of [ready(OK), ready(UNAVAILABLE), render({ kind: "error" })]) {
     assert.match(html, /Latest market price vs\. fair value range/);
-    assert.match(html, /Fair value range<\/span><strong>N\/A</);
+    assert.match(html, /Fair value range<\/span><strong><span class="fair-value-reason">Fair value not calculated yet</);
+    assert.doesNotMatch(html, /N\/A/);
   }
 });
 
