@@ -14,6 +14,7 @@ import RecoveryPassword from "./pages/RecoveryPassword";
 import Settings from "./pages/Settings";
 import Setup from "./pages/Setup";
 import Signup from "./pages/Signup";
+import { Privacy, Terms } from "./pages/Legal";
 import Watchlist from "./pages/Watchlist";
 import VerifyCode from "./pages/VerifyCode";
 import EmailConfirmation from "./pages/EmailConfirmation";
@@ -45,6 +46,8 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/auth/confirm" element={<EmailConfirmation />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<RecoveryPassword />} />
         <Route path="/verify-code" element={<VerifyCode />} />
