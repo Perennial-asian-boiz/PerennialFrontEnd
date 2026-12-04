@@ -37,7 +37,7 @@ export async function tsxLoader(stubs = {}) {
         verbatimModuleSyntax: false,
       },
     }).outputText;
-    for (const [, spec] of output.matchAll(/from\s+["'](\.{1,2}\/[^"']+)["']/g)) {
+    for (const [, spec] of output.matchAll(/(?:from|import)\s+["'](\.{1,2}\/[^"']+)["']/g)) {
       let file;
       if (stubs[spec]) {
         file = join(outDir, `stub-${spec.replace(/\W/g, "")}.mjs`);
