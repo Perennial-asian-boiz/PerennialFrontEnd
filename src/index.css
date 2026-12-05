@@ -1529,3 +1529,28 @@ a.top-articles-headline:focus-visible { outline: 3px solid #a9dca1; outline-offs
   .top-articles-pill { grid-column: 2; }
   .top-articles-weight { grid-column: 3; width: 110px; }
 }
+
+/* S4-01 Insights: the week's top company news events */
+.events-list { display: grid; gap: 16px; }
+.event-card { border: 1px solid #e1e9e1; border-radius: 12px; background: #fff; padding: 22px 24px; display: grid; gap: 12px; }
+.event-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: #78877d; font-size: 12px; }
+.event-pill { border: 1px solid #b9d1b7; border-radius: 999px; padding: 3px 10px; color: #347b4c; background: #f1f8ef; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 11px; }
+.event-counts { color: #347b4c; font-weight: 600; }
+.event-title { margin: 0; font-size: clamp(19px, 2.2vw, 26px); line-height: 1.25; letter-spacing: -.02em; color: #1d2a24; }
+.event-title a { color: inherit; text-decoration: none; }
+.event-title a:hover { text-decoration: underline; }
+.event-companies { display: flex; flex-wrap: wrap; gap: 8px; }
+.event-ticker { border: 1px solid #d5ddd6; border-radius: 4px; padding: 3px 8px; font-size: 12px; font-weight: 600; color: #34443b; text-decoration: none; background: #fafcfa; }
+.event-ticker:hover { border-color: #347b4c; color: #347b4c; }
+.event-toggle { justify-self: start; border: 0; background: none; padding: 0; color: #347b4c; font-size: 13px; font-weight: 700; cursor: pointer; }
+.event-articles { list-style: none; margin: 0; padding: 0; border-top: 1px solid #edf1ed; display: grid; }
+.event-articles li { display: grid; gap: 3px; padding: 11px 0; border-bottom: 1px solid #edf1ed; }
+.event-articles li:last-child { border-bottom: 0; padding-bottom: 0; }
+.event-article-headline { color: #1d2a24; font-size: 14px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+a.event-article-headline:hover { color: #347b4c; text-decoration: underline; }
+.event-article-meta { color: #849189; font-size: 12px; }
+.events-stale { margin-bottom: 14px; border: 1px solid #f0dca8; border-radius: 8px; background: #fff8e6; color: #7a5a12; padding: 10px 14px; font-size: 13px; }
+.events-footer { margin: 18px 0 0; color: #849189; font-size: 12px; }
+.events-loading { display: grid; gap: 16px; }
+.events-loading .loading-bar { display: block; height: 14px; }
+@media (max-width: 650px) { .event-card { padding: 18px 16px; } }
