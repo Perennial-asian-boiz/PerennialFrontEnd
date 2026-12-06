@@ -1,0 +1,10 @@
+/* The Signal status icon: a bold arrow or dash, coloured by .signal-up, .signal-down and .signal-neutral. */
+.signal-icon { display: inline-grid; place-items: center; width: 28px; height: 28px; vertical-align: middle; }
+.signal-icon svg { display: block; width: 22px; height: 22px; }
+.signal-neutral svg { width: 26px; }
+
+@media (max-width: 650px) {
+  .signal-icon { width: 22px; height: 22px; }
+  .signal-icon svg { width: 18px; height: 18px; }
+  .signal-neutral svg { width: 20px; }
+}
