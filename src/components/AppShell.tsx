@@ -41,6 +41,7 @@ export default function AppShell({ className = "", children, title, subtitle, he
     }
   }, [location.pathname]);
   const isLocalPreview = location.pathname === "/dashboard-preview"
+    || location.pathname === "/insights-preview"
     || location.pathname.startsWith("/company-preview/");
   const homePath = isLocalPreview ? "/dashboard-preview" : "/";
   const user = useAuthUser();
@@ -62,7 +63,7 @@ export default function AppShell({ className = "", children, title, subtitle, he
       <aside className={`sidebar ${open ? "sidebar-open" : ""}`}>
         <div className="brand" onClick={() => navigate(homePath)} role="button" tabIndex={0}><PerennialLogo /></div>
         <div className="sidebar-label">Explore</div>
-        <nav className="sidebar-nav">{navItems.map(([icon, label, path]) => { const to = path === "/" ? homePath : path; return <NavLink key={path} to={to} end={path === "/"} onClick={() => setOpen(false)} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}><span className="nav-icon"><Icon name={icon} /></span>{label}</NavLink>; })}</nav>
+        <nav className="sidebar-nav">{navItems.map(([icon, label, path]) => { const to = path === "/" ? homePath : isLocalPreview && path === "/insights" ? "/insights-preview" : path; return <NavLink key={path} to={to} end={path === "/"} onClick={() => setOpen(false)} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}><span className="nav-icon"><Icon name={icon} /></span>{label}</NavLink>; })}</nav>
         {!hideSidebarLogout && <div className="sidebar-footer"><button className="nav-link sidebar-logout" onClick={handleLogout}><span className="nav-icon"><Icon name="logout" /></span>Logout</button></div>}
       </aside>
       {open && <button className="mobile-overlay" onClick={() => setOpen(false)} aria-label="Close menu" />}

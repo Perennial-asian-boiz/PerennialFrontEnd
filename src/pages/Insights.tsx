@@ -10,7 +10,8 @@ const SUBTITLE = "This week's top news events about the companies Perennial foll
 export default function Insights() {
   const { state, retry } = useInsightsEvents();
   const { isWatched } = useWatchlist();
-  return <AppShell title="Insights" subtitle={SUBTITLE}>
+  return <AppShell title="Insights" subtitle={SUBTITLE} hidePageHeading={state.kind === "events"}>
+    {state.kind === "events" && <h1 className="visually-hidden">Insights</h1>}
     <InsightsView state={state} onRetry={retry} isWatched={isWatched} />
   </AppShell>;
 }
