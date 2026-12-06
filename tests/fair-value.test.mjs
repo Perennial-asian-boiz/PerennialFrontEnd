@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
 import { tsxLoader } from "./render-tsx.mjs";
 
 const ASSUMPTIONS = {
@@ -70,7 +71,8 @@ beforeEach(async () => {
 });
 afterEach(async () => { globalThis.fetch = originalFetch; await loader.cleanup(); });
 
-const render = (price, fairValue) => renderToStaticMarkup(createElement(view.PriceBreakdownView, { price, fairValue }));
+const render = (price, fairValue) => renderToStaticMarkup(
+  createElement(MemoryRouter, null, createElement(view.PriceBreakdownView, { price, fairValue })));
 const card = (fairValue, price = PRICE) => render({ kind: "ready", price }, { kind: "ready", fairValue });
 const text = (html) => html.replace(/<[^>]+>/g, " ").replaceAll("&#x27;", "'").replaceAll("&amp;", "&")
   .replaceAll("&quot;", "\"").replace(/\s+/g, " ");
@@ -252,6 +254,7 @@ test("\"How is this estimated?\" is a collapsed button tied to its panel, with t
   assert.match(panel, /Cash wasn't reported and counts as 0\./);
   assert.match(panel, /Stock-based pay wasn't reported and counts as 0\./);
   assert.match(panel, /This is an estimate, not financial advice\./);
+  assert.match(html, /See the <a href="\/terms"[^>]*>Terms of Use<\/a>\./, "links to the Terms page");
 });
 
 test("none of the banned words appear in any state of the card", () => {

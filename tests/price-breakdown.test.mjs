@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router-dom";
 import { tsxLoader } from "./render-tsx.mjs";
 
 const OK = {
@@ -33,8 +34,8 @@ const NOT_VALUED = {
   method: null, as_of: null, currency: null, low: null, base: null, high: null, position: null,
   price_as_of: null, inputs: null, assumptions: null,
 };
-const render = (state) => renderToStaticMarkup(createElement(view.PriceBreakdownView,
-  { price: state, fairValue: { kind: "ready", fairValue: NOT_VALUED } }));
+const render = (state) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(view.PriceBreakdownView,
+  { price: state, fairValue: { kind: "ready", fairValue: NOT_VALUED } })));
 const ready = (price) => render({ kind: "ready", price });
 
 test("AC 1: the latest close, the day's change in dollars and percent, and the 52-week range", () => {

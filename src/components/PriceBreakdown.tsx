@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { loadFairValue, type FairValueOk, type FairValueResponse } from "../api/fairValue";
 import { loadPrice, type PriceResponse } from "../api/price";
 import { assumedZeroLine, fairValueLabel, POSITION_BADGES, rate, reasonLine } from "../lib/fairValueFormat";
@@ -132,7 +133,7 @@ function HowEstimated({ fairValue }: { fairValue: FairValueResponse }) {
       {details.length > 0 && <ul>{details.map((line) => <li key={line}>{line}</li>)}</ul>}
       <p>
         It's based on past filings, so it's not a price target, and the market price can sit far
-        from it. This is an estimate, not financial advice.
+        from it. This is an estimate, not financial advice. See the <Link to="/terms">Terms of Use</Link>.
       </p>
     </div>
   </div>;
