@@ -49,3 +49,22 @@ export function coverageText(direction: "hurt" | "benefit", articles: number, sc
   const sign = score < 0 ? "−" : "+";
   return `${tone} coverage in ${articles} of this event's articles (${sign}${Math.abs(score).toFixed(2)})`;
 }
+
+// A summary worth showing: trimmed, and not just the headline again. Shown as written,
+// never rewritten; the page clamps it to a few lines.
+export function shortDescription(summary: string | null | undefined, headline: string): string | null {
+  const text = (summary ?? "").replace(/\s+/g, " ").trim();
+  if (!text) return null;
+  const same = (a: string) => a.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return same(text) === same(headline) ? null : text;
+}
+
+// "Reuters, Yahoo, CNBC" or "Reuters, Yahoo, CNBC +2": the outlets, in order of first article.
+export function sourcesText(outlets: string[], shown = 3): string {
+  const distinct: string[] = [];
+  for (const outlet of outlets.map((o) => o.trim()).filter(Boolean)) {
+    if (!distinct.some((d) => d.toLowerCase() === outlet.toLowerCase())) distinct.push(outlet);
+  }
+  const rest = distinct.length - shown;
+  return distinct.slice(0, shown).join(", ") + (rest > 0 ? ` +${rest}` : "");
+}

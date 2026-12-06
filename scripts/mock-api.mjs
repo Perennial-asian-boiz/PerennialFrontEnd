@@ -137,8 +137,8 @@ function insightsEvents(state) {
     rule_version: "events-v1", window_days: 7, limit: 5, events: [] };
   if (state === "unavailable") return { ...base, status: "unavailable", reason: "no_run", as_of: null };
   if (state === "empty") return base;
-  const story = (n, outlet, at, headline) => ({
-    headline, outlet, url: `https://example.invalid/news/${n}`, published_at: at,
+  const story = (n, outlet, at, headline, summary = `Mock summary of story ${n}, as the outlet wrote it.`) => ({
+    headline, outlet, url: `https://example.invalid/news/${n}`, published_at: at, summary,
   });
   const events = [
     { symbols: ["NVDA"], title: "Mock: chipmaker's board replaces its chief executive",
@@ -157,7 +157,8 @@ function insightsEvents(state) {
       story(7, "Yahoo", "2026-11-03T08:15:00+00:00", "Mock: analysts weigh the new partnership"),
     ] },
   ].map((event, index) => ({
-    rank: index + 1, title: event.title, title_url: event.stories[0].url, symbols: event.symbols,
+    rank: index + 1, title: event.title, title_url: event.stories[0].url,
+    description: event.stories[0].summary, symbols: event.symbols,
     article_count: event.stories.length, outlet_count: new Set(event.stories.map((s) => s.outlet)).size,
     first_published_at: event.stories[0].published_at, last_published_at: event.stories.at(-1).published_at,
     articles: event.stories, companies: event.companies,
