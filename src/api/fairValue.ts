@@ -1,4 +1,4 @@
-// GET /v1/securities/{symbol}/fair-value (decision 122): Perennial's own fair value range per
+// GET /v1/securities/{symbol}/fair-value (decision 123): Perennial's own fair value range per
 // share, estimated from SEC filings. Contract: the backend's docs/technical-specs/API.md.
 // A known ticker always answers 200: "ok" with a low/base/high range, or "unavailable" with a
 // reason and no range. Bodies that don't match the contract exactly are refused.

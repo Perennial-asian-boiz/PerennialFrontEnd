@@ -4,7 +4,7 @@ import { loadPrice, type PriceResponse } from "../api/price";
 import { assumedZeroLine, fairValueLabel, POSITION_BADGES, rate, reasonLine } from "../lib/fairValueFormat";
 import { money, signedChange, tradingDay } from "../lib/priceFormat";
 
-// S3-01 and decision 122: the Company page's Price Breakdown. The latest close comes from
+// S3-01 and decision 123: the Company page's Price Breakdown. The latest close comes from
 // GET /v1/securities/{symbol}/price, and only licensed providers' closes are served (decision
 // 118); with none, the card says "Price unavailable" and never shows a number (AC 4). The fair
 // value range is Perennial's own estimate from SEC filings, from

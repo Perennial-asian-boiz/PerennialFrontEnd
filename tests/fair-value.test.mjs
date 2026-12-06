@@ -1,4 +1,4 @@
-// Decision 122: Perennial's fair value range in the Company page's Price Breakdown, from
+// Decision 123: Perennial's fair value range in the Company page's Price Breakdown, from
 // GET /v1/securities/{symbol}/fair-value. Covers the response check, the card's range, label,
 // badge and bar, a line for every unavailable reason, the "How is this estimated?" panel,
 // each half of the card surviving the other's failure, and the agreed wording. Synthetic

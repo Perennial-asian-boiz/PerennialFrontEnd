@@ -1,4 +1,4 @@
-// Decision 122: how the Price Breakdown words Perennial's fair value estimate. Agreed with the
+// Decision 123: how the Price Breakdown words Perennial's fair value estimate. Agreed with the
 // team: the words "buy", "sell", "undervalued" and "overvalued" never appear, and the wording
 // says the range is an estimate from past filings, not a price target, because a large gap
 // between the range and the market price is normal.
