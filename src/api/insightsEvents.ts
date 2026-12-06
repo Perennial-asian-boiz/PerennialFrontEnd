@@ -7,6 +7,7 @@ export type EventArticle = {
   outlet: string;
   url: string;
   published_at: string;
+  summary?: string | null; // the article's own summary, as Finnhub stores it
 };
 
 // S4-03 / S4-02: a company the event names, with how the event's own articles read for it.
@@ -31,6 +32,7 @@ export type NewsEvent = {
   rank: number;
   title: string;
   title_url: string;
+  description?: string | null; // the title article's summary, word for word (decision 125)
   symbols: string[];
   article_count: number;
   outlet_count: number;
@@ -68,6 +70,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+const isOptionalText = (value: unknown) => value === undefined || value === null || typeof value === "string";
 const isTime = (value: unknown): value is string => typeof value === "string" && !Number.isNaN(Date.parse(value));
 const isCount = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 1;
 
@@ -76,7 +79,8 @@ function isArticle(value: unknown): value is EventArticle {
     && typeof value.headline === "string" && value.headline.trim() !== ""
     && typeof value.outlet === "string"
     && typeof value.url === "string"
-    && isTime(value.published_at);
+    && isTime(value.published_at)
+    && isOptionalText(value.summary);
 }
 
 function isCompany(value: unknown): value is EventCompany {
@@ -111,6 +115,7 @@ function isEvent(value: unknown, index: number): value is NewsEvent {
   return value.rank === index + 1
     && typeof value.title === "string" && value.title.trim() !== ""
     && typeof value.title_url === "string"
+    && isOptionalText(value.description)
     && Array.isArray(symbols) && symbols.length >= 1 && symbols.every((s) => typeof s === "string" && s !== "")
     && isCount(value.article_count) && isCount(value.outlet_count)
     && value.outlet_count <= value.article_count

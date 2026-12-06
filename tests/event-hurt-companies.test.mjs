@@ -85,7 +85,7 @@ test("coverageText says how many articles and the average, with a real minus sig
 test("AC 1: each hurt company is listed with ticker, name and its coverage, linking to its page", () => {
   const markup = list(COMPANIES);
   const shown = text(markup);
-  assert.match(shown, /Companies likely to be hurt/);
+  assert.match(shown, /Likely to be hurt 2 companies/);
   assert.match(shown, /ZZSLP Synthetic Slip Inc Unfavourable coverage in 2 of this event's articles \(−0\.60\)/);
   assert.match(shown, /ZZDRP Name not available Unfavourable coverage in 1 of this event's articles \(−0\.25\)/);
   assert.equal((markup.match(/<li>/g) ?? []).length, 2);
@@ -108,7 +108,7 @@ test("AC 3: the hurt and benefit lists of an event share no company", () => {
 
 test("AC 4: no company qualifying shows No companies identified and no list", () => {
   const markup = list({ status: "ok", hurt: [], benefit: [GAIN] });
-  assert.match(text(markup), /Companies likely to be hurt No companies identified/);
+  assert.match(text(markup), /Likely to be hurt 0 companies No companies identified/);
   assert.doesNotMatch(markup, /<li>|<ul/);
 });
 
@@ -117,10 +117,13 @@ test("an event with no calculation shows no section at all", () => {
   assert.equal(list({ status: "not_calculated", hurt: [], benefit: [] }), "");
 });
 
-test("the event card shows the hurt list with the watchlist mark, and the page passes it through", () => {
+test("the event card shows benefit and hurt side by side with the watchlist mark, and the page passes it through", () => {
   const card = inRouter(createElement(Card, { event: EVENT, isWatched: (ticker) => ticker === "ZZSLP" }));
-  assert.match(text(card), /Companies likely to be hurt ZZSLP Synthetic Slip Inc .* On watchlist ZZDRP/);
-  assert.doesNotMatch(text(card), /likely to benefit/);
+  assert.match(text(card), /How this affects companies .*Likely to benefit 1 company ZZGAN Synthetic Gain Corp .*Likely to be hurt 2 companies ZZSLP Synthetic Slip Inc On watchlist .* ZZDRP/);
+  assert.doesNotMatch(text(card), /ZZMID Name|ZZMID Synthetic/);
+  const { companies: _none, ...older } = EVENT;
+  assert.doesNotMatch(inRouter(createElement(Card, { event: older })), /How this affects companies/);
+  assert.doesNotMatch(inRouter(createElement(Card, { event: { ...EVENT, companies: { status: "not_calculated", hurt: [], benefit: [] } } })), /How this affects companies/);
   const state = api.insightsEventsState(body(EVENT));
   const page = inRouter(createElement(View, { state, onRetry() {}, isWatched: (ticker) => ticker === "ZZDRP" }));
   assert.equal((page.match(/On watchlist/g) ?? []).length, 1);
@@ -131,4 +134,35 @@ test("the list never says buy, sell, will or guaranteed", () => {
   for (const companies of [COMPANIES, { status: "ok", hurt: [], benefit: [] }]) {
     assert.doesNotMatch(text(list(companies)), /\b(buy|sell|will|guarantee[ds]?)\b/i);
   }
+});
+
+// ── design C: descriptions and sources ──
+
+test("the description is the title article's summary, shown as written, and each article shows its own", () => {
+  const event = {
+    ...EVENT,
+    description: "Synthetic Slip cut its outlook  after a weak quarter.",
+    articles: [{ ...article(1), summary: "Synthetic Slip cut its outlook after a weak quarter." },
+      { ...article(2), summary: "Headline 2" }, { ...article(3), summary: null }],
+  };
+  assert.equal(api.isInsightsEventsResponse(body(event)), true);
+  const markup = inRouter(createElement(Card, { event, defaultOpen: true }));
+  assert.match(markup, /<p class="event-description">Synthetic Slip cut its outlook after a weak quarter\.<\/p>/);
+  assert.equal((markup.match(/event-article-summary/g) ?? []).length, 1); // a repeated headline or none shows nothing
+  assert.doesNotMatch(inRouter(createElement(Card, { event: EVENT })), /event-description/);
+});
+
+test("a description or summary that isn't text is refused", () => {
+  assert.equal(api.isInsightsEventsResponse(body({ ...EVENT, description: 5 })), false);
+  assert.equal(api.isInsightsEventsResponse(body({ ...EVENT, articles: [{ ...article(1), summary: [] }, article(2), article(3)] })), false);
+  assert.equal(api.isInsightsEventsResponse(body({ ...EVENT, description: null })), true);
+});
+
+test("shortDescription drops blanks and repeated headlines; sourcesText lists distinct outlets", () => {
+  assert.equal(format.shortDescription("  ", "A"), null);
+  assert.equal(format.shortDescription("Nvidia Beats!", "nvidia beats"), null);
+  assert.equal(format.shortDescription("More  detail\nhere", "Nvidia beats"), "More detail here");
+  assert.equal(format.sourcesText(["Reuters", "Yahoo", "reuters", "CNBC", " ", "MarketWatch", "Benzinga"]), "Reuters, Yahoo, CNBC +2");
+  assert.equal(format.sourcesText(["Reuters"]), "Reuters");
+  assert.match(text(inRouter(createElement(Card, { event: EVENT }))), /Sources: Reuters, Yahoo$/);
 });
