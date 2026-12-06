@@ -1554,3 +1554,23 @@ a.event-article-headline:hover { color: #347b4c; text-decoration: underline; }
 .events-loading { display: grid; gap: 16px; }
 .events-loading .loading-bar { display: block; height: 14px; }
 @media (max-width: 650px) { .event-card { padding: 18px 16px; } }
+
+/* S4-03: the companies an event is likely to hurt (and S4-02's, to benefit). */
+.event-impact { margin-top: 14px; padding-top: 12px; border-top: 1px solid #edf1ed; }
+.event-impact h3 { margin: 0 0 4px; color: #1d2a22; font-size: 14px; }
+.event-impact-list { margin: 0; padding: 0; list-style: none; }
+.event-impact-list li { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 9px 0; border-bottom: 1px solid #f0f3f0; }
+.event-impact-list li:last-child { border-bottom: 0; }
+.event-impact-company { display: grid; gap: 2px; color: #1d2a22; text-decoration: none; }
+.event-impact-company strong { font-size: 14px; }
+.event-impact-company span { color: #708076; font-size: 12px; overflow-wrap: anywhere; }
+.event-impact-company:hover strong { color: #168746; text-decoration: underline; }
+.event-impact-company:focus-visible { outline: 3px solid #a9dca1; outline-offset: 2px; border-radius: 2px; }
+.event-impact-reason { color: #4d5b52; font-size: 13px; line-height: 1.4; }
+.event-impact-watched { padding: 3px 10px; border-radius: 999px; background: #e7f6e7; color: #1f7a3a; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.event-impact-empty { margin: 4px 0 0; color: #708076; font-size: 13px; }
+.event-impact-note { margin: 8px 0 0; color: #8a978e; font-size: 12px; }
+@media (max-width: 640px) {
+  .event-impact-list li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .event-impact-reason { grid-column: 1 / -1; grid-row: 2; }
+}

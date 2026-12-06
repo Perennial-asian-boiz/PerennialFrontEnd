@@ -9,6 +9,24 @@ export type EventArticle = {
   published_at: string;
 };
 
+// S4-03 / S4-02: a company the event names, with how the event's own articles read for it.
+export type EventCompany = {
+  ticker: string;
+  name: string | null;
+  articles: number; // how many of the event's articles are scored for this company
+  score: number; // their average sentiment score, -1 to 1
+};
+
+// "hurt": unfavourable coverage; "benefit": favourable coverage. "not_calculated" for an
+// event stored before the backend worked this out.
+export type EventCompanies = {
+  status: "ok" | "not_calculated";
+  hurt: EventCompany[];
+  benefit: EventCompany[];
+};
+
+export type EventDirection = "hurt" | "benefit";
+
 export type NewsEvent = {
   rank: number;
   title: string;
@@ -19,6 +37,7 @@ export type NewsEvent = {
   first_published_at: string;
   last_published_at: string;
   articles: EventArticle[];
+  companies?: EventCompanies; // absent from a backend older than S4-03
 };
 
 export type InsightsEventsResponse = {
@@ -60,9 +79,35 @@ function isArticle(value: unknown): value is EventArticle {
     && isTime(value.published_at);
 }
 
+function isCompany(value: unknown): value is EventCompany {
+  return isObject(value)
+    && typeof value.ticker === "string" && value.ticker !== ""
+    && (value.name === null || typeof value.name === "string")
+    && isCount(value.articles)
+    && typeof value.score === "number" && value.score >= -1 && value.score <= 1;
+}
+
+// The lists are refused, not repaired, when a company is on both (S4-03 AC3), is listed
+// twice, isn't one the event names, or sits on the wrong side of zero.
+function isCompanies(value: unknown, symbols: string[], articleCount: number): value is EventCompanies {
+  if (!isObject(value)) return false;
+  const { hurt, benefit } = value;
+  if (!Array.isArray(hurt) || !Array.isArray(benefit) || !hurt.every(isCompany) || !benefit.every(isCompany)) return false;
+  if (value.status === "not_calculated") return hurt.length === 0 && benefit.length === 0;
+  if (value.status !== "ok") return false;
+  const all = [...hurt, ...benefit];
+  return new Set(all.map((company) => company.ticker)).size === all.length
+    && all.every((company) => symbols.includes(company.ticker) && company.articles <= articleCount)
+    && hurt.every((company) => company.score < 0)
+    && benefit.every((company) => company.score > 0);
+}
+
 function isEvent(value: unknown, index: number): value is NewsEvent {
   if (!isObject(value)) return false;
   const { articles, symbols } = value;
+  if (value.companies !== undefined
+    && !(Array.isArray(symbols) && typeof value.article_count === "number"
+      && isCompanies(value.companies, symbols as string[], value.article_count))) return false;
   return value.rank === index + 1
     && typeof value.title === "string" && value.title.trim() !== ""
     && typeof value.title_url === "string"
