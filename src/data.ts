@@ -37,10 +37,18 @@ export const riskProfiles: Record<RiskLevel, { description: string; color: strin
   },
 };
 
-export function getSignalStatus(company: Company): SignalStatus {
-  if (company.change.startsWith("-")) return "down";
-  if (company.sentiment === "Neutral") return "neutral";
-  return "up";
+// A move smaller than this, in percent of the previous close, counts as flat.
+export const SIGNAL_NEUTRAL_BAND_PCT = 0.5;
+
+// Signal status is the daily price direction: the latest licensed close against the previous
+// close (Quote.changePercent). With no quote or no change, it is neutral, so the column only
+// ever shows up, down or neutral.
+export function getSignalStatus(quote: Quote | null | undefined): SignalStatus {
+  const percent = quote?.changePercent;
+  if (typeof percent !== "number" || !Number.isFinite(percent)) return "neutral";
+  if (percent >= SIGNAL_NEUTRAL_BAND_PCT) return "up";
+  if (percent <= -SIGNAL_NEUTRAL_BAND_PCT) return "down";
+  return "neutral";
 }
 
 export const companies: Company[] = [
