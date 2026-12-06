@@ -9,7 +9,8 @@
 // (company display metadata), GET /v1/securities/{symbol} (company
 // details), GET /v1/securities/{symbol}/score (backend #77's contract) and
 // GET /v1/securities/{symbol}/sentiment, /sentiment/trend and /sentiment/articles (S3-02
-// Sentiment Pulse). Each ticker in
+// Sentiment Pulse) and GET /v1/insights/events (S4-01; MOCK_EVENTS=ok|stale|empty|unavailable
+// picks the state, default ok). Each ticker in
 // the fixtures file is one state; an unknown ticker is 404 unknown_security, as the API
 // does. The fixtures are re-read on every request, so edits show up without a restart.
 // MOCK_FIXTURES points at another fixtures file; MOCK_DELAY_MS slows every response.
@@ -108,6 +109,7 @@ async function route(path) {
       popular_stable: rows.slice(half),
     }];
   }
+  if (path === "/v1/insights/events") return [200, insightsEvents(process.env.MOCK_EVENTS ?? "ok")];
   const match = path.match(/^\/v1\/securities\/([^/]+)(\/score|\/sentiment|\/sentiment\/trend|\/sentiment\/articles)?$/);
   if (!match) return [404, { detail: "Not Found" }];
   const symbol = decodeURIComponent(match[1]).trim().toUpperCase();
@@ -127,6 +129,40 @@ async function route(path) {
   }
   if (entry.status) return [entry.status, entry.body];
   return [200, { api_version: "v1", symbol, score: entry.score, explanation: entry.explanation }];
+}
+
+// S4-01: invented events in the route's shape (docs/technical-specs/API.md in the backend).
+function insightsEvents(state) {
+  const base = { api_version: "v1", status: "ok", reason: null, as_of: AS_OF, stale: false,
+    rule_version: "events-v1", window_days: 7, limit: 5, events: [] };
+  if (state === "unavailable") return { ...base, status: "unavailable", reason: "no_run", as_of: null };
+  if (state === "empty") return base;
+  const story = (n, outlet, at, headline) => ({
+    headline, outlet, url: `https://example.invalid/news/${n}`, published_at: at,
+  });
+  const events = [
+    { symbols: ["NVDA"], title: "Mock: chipmaker's board replaces its chief executive",
+      companies: { status: "ok", hurt: [{ ticker: "NVDA", name: "Mock NVIDIA Corp", articles: 4, score: -0.61 }], benefit: [] },
+      stories: [
+      story(1, "Reuters", "2026-11-03T13:05:00+00:00", "Mock: chipmaker's board replaces its chief executive"),
+      story(2, "Yahoo", "2026-11-03T15:20:00+00:00", "Mock: CEO out after surprise board vote"),
+      story(3, "CNBC", "2026-11-04T09:10:00+00:00", "Mock: what the leadership change means for investors"),
+      story(4, "MarketWatch", "2026-11-04T18:40:00+00:00", "Mock: shares swing after the board's decision"),
+    ] },
+    { symbols: ["AMD", "INTC"], title: "Mock: two chipmakers sign a packaging deal",
+      companies: { status: "ok", hurt: [], benefit: [{ ticker: "AMD", name: "Mock Advanced Micro Devices", articles: 3, score: 0.44 }] },
+      stories: [
+      story(5, "Reuters", "2026-11-02T12:00:00+00:00", "Mock: two chipmakers sign a packaging deal"),
+      story(6, "Yahoo", "2026-11-02T14:30:00+00:00", "Mock: packaging partnership announced"),
+      story(7, "Yahoo", "2026-11-03T08:15:00+00:00", "Mock: analysts weigh the new partnership"),
+    ] },
+  ].map((event, index) => ({
+    rank: index + 1, title: event.title, title_url: event.stories[0].url, symbols: event.symbols,
+    article_count: event.stories.length, outlet_count: new Set(event.stories.map((s) => s.outlet)).size,
+    first_published_at: event.stories[0].published_at, last_published_at: event.stories.at(-1).published_at,
+    articles: event.stories, companies: event.companies,
+  }));
+  return { ...base, stale: state === "stale", events };
 }
 
 createServer(async (request, response) => {

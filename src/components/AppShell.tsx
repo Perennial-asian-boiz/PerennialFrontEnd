@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { clearSession, logout } from "../api/auth";
 import { useAuthUser } from "./authUserContext";
 import { useWatchlist } from "./watchlistStore";
@@ -74,7 +74,7 @@ export default function AppShell({ className = "", children, title, subtitle, he
   );
 }
 
-export function AuthShell({ children, className = "" }: { children: ReactNode; className?: string }) { return <div className={`auth-shell ${className}`.trim()}><div className="auth-brand"><PerennialLogo /></div>{children}<p className="auth-footer">© 2026 Perennial · Built for better-informed decisions</p></div>; }
+export function AuthShell({ children, className = "" }: { children: ReactNode; className?: string }) { return <div className={`auth-shell ${className}`.trim()}><div className="auth-brand"><PerennialLogo /></div>{children}<p className="auth-footer">© 2026 Perennial · Built for better-informed decisions · <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link></p></div>; }
 
 export function ScoreRing({ score, label }: { score: number; label?: string }) { return <div className="score-ring" style={{ "--score": `${score * 3.6}deg` } as CSSProperties}><div><strong>{label ?? score}</strong><span>/ 100</span></div></div>; }
 
