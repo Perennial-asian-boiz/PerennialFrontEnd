@@ -41,3 +41,11 @@ export function articleMeta(outlet: string, publishedAt: string): string {
   const day = formatDay(publishedAt);
   return [outlet.trim(), day].filter(Boolean).join(" · ");
 }
+
+// S4-03 / S4-02: why a company is on an event's list, e.g. "Unfavourable coverage in 2 of
+// this event's articles (−0.60)". The score is the average over those articles, −1 to 1.
+export function coverageText(direction: "hurt" | "benefit", articles: number, score: number): string {
+  const tone = direction === "hurt" ? "Unfavourable" : "Favourable";
+  const sign = score < 0 ? "−" : "+";
+  return `${tone} coverage in ${articles} of this event's articles (${sign}${Math.abs(score).toFixed(2)})`;
+}

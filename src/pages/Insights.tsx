@@ -1,6 +1,7 @@
 import AppShell from "../components/AppShell";
 import NewsEventCard from "../components/NewsEventCard";
 import { useInsightsEvents } from "../components/useInsightsEvents";
+import { useWatchlist } from "../components/watchlistStore";
 import type { InsightsEventsState } from "../api/insightsEvents";
 import { asOfText, formatDay } from "../lib/eventsFormat";
 
@@ -8,14 +9,19 @@ const SUBTITLE = "This week's top news events about the companies Perennial foll
 
 export default function Insights() {
   const { state, retry } = useInsightsEvents();
+  const { isWatched } = useWatchlist();
   return <AppShell title="Insights" subtitle={SUBTITLE}>
-    <InsightsView state={state} onRetry={retry} />
+    <InsightsView state={state} onRetry={retry} isWatched={isWatched} />
   </AppShell>;
 }
 
 // S4-01: up to 5 events, ranked by how many outlets covered them, with the as-of time and the
 // grouping rule version (AC4). Never filler: fewer events qualify, fewer are shown (AC5).
-export function InsightsView({ state, onRetry }: { state: InsightsEventsState; onRetry: () => void }) {
+export function InsightsView({ state, onRetry, isWatched }: {
+  state: InsightsEventsState;
+  onRetry: () => void;
+  isWatched?: (ticker: string) => boolean;
+}) {
   if (state.kind === "loading") {
     return <div className="events-loading" role="status" aria-label="Loading this week's events">
       {[0, 1, 2].map((row) => <div key={row} className="event-card"><span className="loading-bar" /><span className="loading-bar" /></div>)}
@@ -48,7 +54,7 @@ export function InsightsView({ state, onRetry }: { state: InsightsEventsState; o
       Events last updated {formatDay(state.asOf)}. Newer news isn't included yet.
     </div>}
     <div className="events-list">
-      {state.events.map((event) => <NewsEventCard key={event.rank} event={event} />)}
+      {state.events.map((event) => <NewsEventCard key={event.rank} event={event} isWatched={isWatched} />)}
     </div>
     <EventsFooter asOf={state.asOf} ruleVersion={state.ruleVersion} />
   </>;
