@@ -326,6 +326,7 @@ export function savePreferences(preferences: Preferences, token = getSessionToke
     body: JSON.stringify(preferences),
   }, token ?? undefined).then((savedPreferences) => {
     sessionStorage.setItem(PREFERENCES_CACHE_KEY, JSON.stringify(savedPreferences));
+    window.dispatchEvent(new Event("perennial-preferences-changed"));
     return savedPreferences;
   });
 }

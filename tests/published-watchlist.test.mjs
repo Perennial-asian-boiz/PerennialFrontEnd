@@ -70,6 +70,26 @@ test("grouping by selected sectors retains publication rank within each sector a
   assert.deepEqual(data.popular_stable.map((row) => row.ticker), ["FIVE", "SIX"]);
 });
 
+test("risk comfort filters both published buckets by current score, keeping sector and rank order", async () => {
+  const scored = [80, 49.9, 100, 50, 19.9, 20, 79.9, null];
+  for (const bucket of ["affordable_growing", "popular_stable"]) {
+    publication.watchlist[bucket] = scored.map((_, i) => entry(`C${i}`, i + 1)).reverse();
+    display[bucket] = scored.map((score, i) => ({ ...company(`C${i}`), confidence_score: score }));
+    display[bucket].push({ ...company("UNPUBLISHED"), confidence_score: 100 });
+  }
+  const data = await api.loadPublishedDashboardPayload();
+  for (const bucket of ["affordable_growing", "popular_stable"]) {
+    const tickers = (risk) => sections(data, ["Technology", "Healthcare"], bucket, risk)
+      .map(({ items }) => items.map(({ ticker }) => ticker));
+    assert.deepEqual(tickers("Conservative"), [["C0", "C2"], []]);
+    assert.deepEqual(tickers("Moderate"), [["C0", "C2", "C3", "C6"], []]);
+    assert.deepEqual(tickers("High"), [["C0", "C1", "C2", "C3", "C5", "C6"], []]);
+    assert.deepEqual(tickers(null)[0], scored.map((_, i) => `C${i}`));
+    // Changing back to the stricter setting must not retain the wider list.
+    assert.deepEqual(tickers("Conservative"), [["C0", "C2"], []]);
+  }
+});
+
 test("Popular & Stable preserves published Congress buys and distinct members, independent of ARK and metadata", async () => {
   publication.watchlist.popular_stable = [
     entry("MSFT", 2, { fund_count: 9, total_weight: 40 }, { buy_count: 3, distinct_insider_count: 2 }, { buy_count: 37, distinct_buyer_count: 11 }),
