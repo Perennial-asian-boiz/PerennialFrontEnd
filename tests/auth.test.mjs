@@ -28,6 +28,26 @@ const challenge = { challenge_id: "test-challenge", flow: "login", verification_
 const session = { access_token: "access", refresh_token: "refresh", expires_at: 9999999999, flow: "login", token_type: "bearer", user: { id: "uuid", email: "one@example.com", full_name: "One", is_verified: true, onboarding_completed: true } };
 const reply = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
+test("saving preferences notifies the dashboard after caching the server-confirmed risk; failed updates keep it", async () => {
+  let fail = false;
+  const { api } = await client(async (url, init) => {
+    assert.equal(url, "http://test.invalid/v1/me/preferences");
+    assert.equal(init.method, "PUT");
+    return fail ? reply({ detail: "Unavailable" }, 503) : reply(JSON.parse(init.body));
+  });
+  const seen = [];
+  window.addEventListener("perennial-preferences-changed", () => seen.push(api.getCachedPreferences()));
+  const conservative = { sectors: ["Technology"], risk_level: "Conservative" };
+  const high = { sectors: ["Technology", "Energy"], risk_level: "High" };
+  await api.savePreferences(conservative, "access");
+  await api.savePreferences(high, "access");
+  assert.deepEqual(seen, [conservative, high]);
+  fail = true;
+  await assert.rejects(api.savePreferences(conservative, "access"));
+  assert.deepEqual(api.getCachedPreferences(), high);
+  assert.equal(seen.length, 2);
+});
+
 test("password login stores a challenge, never an authenticated session", async () => {
   const { api } = await client(async (url, init) => {
     assert.equal(url, "http://test.invalid/v1/auth/login");

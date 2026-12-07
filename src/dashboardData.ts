@@ -1,5 +1,6 @@
-import type { Company } from "./data";
+import type { Company, RiskLevel } from "./data";
 import { topics } from "./data";
+import { meetsRiskComfort } from "./lib/riskComfort";
 
 export type DashboardBucket = "affordable_growing" | "popular_stable";
 
@@ -98,9 +99,9 @@ export const dashboardPayload: DashboardPayload = {
 // The first occurrence wins if a ticker appears in both backend buckets.
 export const dashboardCompanies = [...dashboardPayload.affordable_growing, ...dashboardPayload.popular_stable].filter((company, index, companies) => companies.findIndex((item) => item.ticker === company.ticker) === index);
 
-export function getDashboardSections<T extends Company>(payload: Record<DashboardBucket, T[]>, selectedSectors: string[], bucket: DashboardBucket) {
+export function getDashboardSections<T extends Company>(payload: Record<DashboardBucket, T[]>, selectedSectors: string[], bucket: DashboardBucket, risk: RiskLevel | "" | null = null) {
   return selectedSectors.map((name) => ({
     name,
-    items: payload[bucket].filter((company) => company.sector === name),
+    items: payload[bucket].filter((company) => company.sector === name && meetsRiskComfort(company.score, risk)),
   }));
 }
