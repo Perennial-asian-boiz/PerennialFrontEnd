@@ -96,7 +96,8 @@ export default function Company() {
   </AppShell>;
 }
 
-// Price Breakdown (S3-01) reads GET /v1/securities/{symbol}/price. Sentiment Pulse (S3-02) reads
+// Price Breakdown (S3-01) reads GET /v1/securities/{symbol}/price and, independently,
+// GET /v1/securities/{symbol}/fair-value (decision 123). Sentiment Pulse (S3-02) reads
 // GET /v1/securities/{symbol}/sentiment; the key remounts it on News for each company.
 function CompanyDetailSections({ symbol }: { symbol: string }) {
   return <>
