@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AppShell, { Toast } from "../components/AppShell";
 import { useWatchlist } from "../components/watchlistStore";
-import { getSignalStatus, topics, type Quote } from "../data";
+import { topics, type Quote } from "../data";
 import { getDashboardSections, type DashboardBucket } from "../dashboardData";
 import { emptyPublishedDashboardPayload, loadPublishedDashboardPayload } from "../api/publishedWatchlist";
 import { getCachedPreferences, getPreferences, getSessionToken, isAuthApiConfigured } from "../api/auth";
 import { loadDashboardPayload } from "../api/dashboard";
 import PriceCell from "../components/PriceCell";
+import SignalCell from "../components/SignalCell";
 import { priceFootnote } from "../lib/priceFormat";
 import { formatNextMarketOpen, loadMarketStatus, type MarketStatus } from "../marketStatus";
 import "./Dashboard.css";
@@ -124,10 +125,9 @@ export default function Dashboard() {
           <colgroup><col className="market-company-column" /><col className="market-signal-column" /><col className="market-price-column" /><col className="market-ark-column" /><col className="market-insider-column" /><col className="market-action-column" /></colgroup>
           <thead><tr><th scope="col">Company / ticker</th><th scope="col">Signal status</th><th scope="col">Price</th><th scope="col">{bucket === "popular_stable" ? "Congress" : "ARK"}</th><th scope="col">Insider</th><th scope="col"><span className="market-action-label">Action</span></th></tr></thead>
           <tbody>{section.items.length === 0 ? dashboardLoading ? [0, 1, 2].map((key) => <tr className="market-skeleton-row" key={key} aria-hidden="true"><td><span className="loading-bar loading-company" /><span className="loading-bar loading-subline" /></td><td><span className="loading-bar loading-metric" /></td><td><span className="loading-bar loading-metric" /></td><td><span className="loading-bar loading-metric" /></td><td><span className="loading-bar loading-metric" /></td><td><span className="loading-bar loading-action" /></td></tr>) : <tr><td><strong>—</strong><small>No companies in this sector right now</small></td><td>—</td><td>—</td><td>—</td><td>—</td><td><span className="watch-placeholder" aria-hidden="true" /></td></tr> : visibleItems.map((company) => {
-            const signal = getSignalStatus(company);
             return <tr className="market-company-row" key={company.ticker} data-rank={company.rank} onClick={() => navigate(`${companyRoute}${encodeURIComponent(company.ticker)}`)}>
               <td><button className="market-company-link" type="button" onClick={() => navigate(`${companyRoute}${encodeURIComponent(company.ticker)}`)} aria-label={`View ${company.name} (${company.ticker}) details`}><strong>{company.name}</strong><small>{company.ticker}</small></button></td>
-              <td><span className={signal === "neutral" ? "signal-neutral" : signal === "down" ? "signal-down" : "signal-up"}>{signal === "neutral" ? "—" : signal === "down" ? "↓" : "↑"}</span></td>
+              <td><SignalCell quote={quoteFor(company.ticker)} /></td>
               <td><PriceCell quote={quoteFor(company.ticker)} /></td>
               <td className="published-signal">{bucket === "popular_stable"
                 ? company.congressSignal ? <>
