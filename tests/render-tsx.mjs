@@ -39,9 +39,11 @@ export async function tsxLoader(stubs = {}) {
     }).outputText;
     for (const [, spec] of output.matchAll(/(?:from|import)\s+["'](\.{1,2}\/[^"']+)["']/g)) {
       let file;
-      if (stubs[spec]) {
+      // Vite bundles stylesheets; a test never needs one, so a .css import is an empty module.
+      const stub = stubs[spec] || (spec.endsWith(".css") ? "// stylesheet" : "");
+      if (stub) {
         file = join(outDir, `stub-${spec.replace(/\W/g, "")}.mjs`);
-        await writeFile(file, stubs[spec]);
+        await writeFile(file, stub);
       } else {
         const base = resolve(dirname(path), spec);
         let source = base;
