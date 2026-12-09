@@ -556,6 +556,15 @@ button, input { font: inherit; } button { cursor: pointer; }
 .factor-bar { display: block; height: 9px; overflow: hidden; border-radius: 99px; background: #eef3f7; }
 .factor-bar span { display: block; height: 100%; border-radius: inherit; background: var(--band); }
 .factor-note { display: block; margin-top: 7px; color: #8a8a8a; font-size: 12px; font-style: italic; }
+.exposure-events { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: #f7f9f7; font-size: 12px; color: #3f4a43; }
+.exposure-events-title { margin: 0 0 6px; color: #8a948d; }
+.exposure-events-note { margin: 0; color: #8a8a8a; font-style: italic; }
+.exposure-event-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.exposure-event-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.exposure-event-list a { color: #0f172a; overflow-wrap: anywhere; }
+.exposure-event-side { white-space: nowrap; font-weight: 600; }
+.exposure-event-hurt { color: #e61a1a; }
+.exposure-event-benefit { color: #15803d; }
 .factor-details { display: grid; grid-template-columns: max-content 1fr; gap: 5px 12px; margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: #f7f9f7; color: #3f4a43; font-size: 12px; }
 .factor-details dt, .why-claim-source dt { color: #8a948d; }
 .factor-details dd, .why-claim-source dd { margin: 0; overflow-wrap: anywhere; }

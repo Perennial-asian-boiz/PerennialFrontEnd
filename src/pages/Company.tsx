@@ -10,6 +10,7 @@ import SentimentPulse from "../components/SentimentPulse";
 import PublicFloatMetric from "../components/PublicFloatMetric";
 import { useSecFilings } from "../components/useSecFilings";
 import type { PublicFloat } from "../lib/publicFloat";
+import { useInsightsEvents } from "../components/useInsightsEvents";
 import { useScore } from "../components/useScore";
 import WhyPanel from "../components/WhyPanel";
 import { useWatchlist } from "../components/watchlistStore";
@@ -28,6 +29,8 @@ export default function Company() {
   const { isWatched, add } = useWatchlist();
   // Loaded alongside the details, not after them; the route resolves an alias itself.
   const score = useScore(symbol);
+  // The Insights events behind the score's event exposure (decision 127), shown on tap.
+  const { state: insightsEvents } = useInsightsEvents();
 
   useEffect(() => {
     if (!symbol) return;
@@ -87,7 +90,7 @@ export default function Company() {
         </> : <p className="detail-data-note">Company description is not included in the current API response.</p>}
       </section>
       <ScoreCard state={score} />
-      <ScoreBreakdown state={score} />
+      <ScoreBreakdown state={score} symbol={security.symbol} events={insightsEvents} />
       <CompanyDetailSections symbol={security.symbol} />
       <WhyPanel state={score} filingsUrl={filingsUrl} />
       <FinancialsSection symbol={security.symbol} companyName={name} publicFloat={security.publicFloat ?? null} />
