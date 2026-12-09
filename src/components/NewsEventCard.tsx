@@ -92,7 +92,7 @@ export default function NewsEventCard({ event, defaultOpen = false, isWatched = 
     <div className="event-footer">
       <div className="event-watchlist-control">
         <button className="btn-primary event-add-all" type="button" onClick={() => { void addAll(); }} disabled={watchlistLoading || adding || !onAddToWatchlist || !tickers.length || allWatched} aria-busy={adding}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z" /></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{allWatched && !watchlistLoading && !adding ? <polyline points="5 12 9 16 19 6" /> : <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z" />}</svg>
           {adding ? "Adding…" : watchlistLoading ? "Loading watchlist…" : !tickers.length ? "No companies to add" : allWatched ? "All on watchlist" : "Add all to watchlist"}
         </button>
         {addResult && <p className={`event-add-result${addResult.failed.length ? " event-add-error" : ""}`} role={addResult.failed.length ? "alert" : "status"}>
