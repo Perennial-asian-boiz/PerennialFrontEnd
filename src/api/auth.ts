@@ -358,6 +358,18 @@ export function saveNotificationSettings(settings: NotificationSettings, token =
   });
 }
 
+// The notification bell: Confidence Score changes on the user's watchlist, newest first.
+export type ScoreAlert = { id: string; kind: "confidence_score"; ticker: string; name: string | null; previous: number; current: number; at: string };
+export type Alerts = { alerts: ScoreAlert[]; unread: number };
+
+export function getAlerts(token = getSessionToken()) {
+  return request<Alerts>("/me/alerts", {}, token ?? undefined);
+}
+
+export function markAlertsSeen(token = getSessionToken()) {
+  return request<null>("/me/alerts/seen", { method: "POST" }, token ?? undefined);
+}
+
 export function changePassword(oldPassword: string, newPassword: string, token = getSessionToken()) {
   return request<{ message: string }>("/me/password", {
     method: "PUT",

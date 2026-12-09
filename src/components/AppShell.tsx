@@ -5,6 +5,7 @@ import { clearSession, logout } from "../api/auth";
 import { useAuthUser } from "./authUserContext";
 import { useWatchlist } from "./watchlistStore";
 import CompanySearch from "./CompanySearch";
+import NotificationBell from "./NotificationBell";
 
 type IconName = "dashboard" | "watchlist" | "insight" | "setting" | "logout";
 
@@ -67,7 +68,7 @@ export default function AppShell({ className = "", children, title, subtitle, he
       </aside>
       {open && <button className="mobile-overlay" onClick={() => setOpen(false)} aria-label="Close menu" />}
       <main className="main-area" ref={mainRef}>
-        <header className="topbar"><button className="menu-button" onClick={() => setOpen(true)} aria-label="Open menu">☰</button><div className="topbar-actions"><CompanySearch isWatched={isWatched} /><button className="profile-chip" onClick={() => navigate("/profile")}><span className="profile-avatar">{initials}</span><span className="profile-copy"><strong>{profileName}</strong><small>{user?.is_verified ? "Verified Investor" : "Investor"}</small></span><span className="profile-chevron">⌄</span></button></div></header>
+        <header className="topbar"><button className="menu-button" onClick={() => setOpen(true)} aria-label="Open menu">☰</button><div className="topbar-actions"><CompanySearch isWatched={isWatched} /><NotificationBell /><button className="profile-chip" onClick={() => navigate("/profile")}><span className="profile-avatar">{initials}</span><span className="profile-copy"><strong>{profileName}</strong><small>{user?.is_verified ? "Verified Investor" : "Investor"}</small></span><span className="profile-chevron">⌄</span></button></div></header>
         <div className="page-content">{!hidePageHeading && <div className="page-heading"><div className="page-heading-copy"><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{headerActions}</div>}{children}</div>
       </main>
     </div>
